@@ -1,5 +1,6 @@
 package com.kaloyandonev.serverfuser.Interconnect;
 
+import com.kaloyandonev.serverfuser.ChatDelivery;
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.*;
@@ -7,6 +8,7 @@ import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.Transfers;
 import com.kaloyandonev.serverfuser.config.Config;
 import net.minecraft.SharedConstants;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 import java.io.*;
@@ -147,6 +149,13 @@ public final class InterconnectClient {
             case TransferAck a -> Transfers.complete(a.txId(), a.status());
             case PlayerData pd -> AfterTransferHandler.spawnPlayer(pd.playerUUID(), pd.nbt(), pd.playerAdvancements(), pd.playerStats(),
                     status -> sendAck(pd.senderUUID(), pd.txID(), status), server.get());
+            case Chat c -> {
+                MinecraftServer s = server.get();
+                if (s != null) s.execute(() -> {
+                    Component msg = Component.Serializer.fromJson(c.chatComponentJSON(), s.registryAccess());
+                    if (msg != null) ChatDelivery.deliver(s, msg);
+                });
+            }
             default -> System.out.println("[ServerFuser] unexpected packet " + p);
         }
     }

@@ -70,7 +70,7 @@ public class TCP {
 
                 switch (p) {
                     case Handshake h -> conn = HandshakeHandler.handle(h, socket);
-                    case Chat c -> ChatHandler.handle(c);
+                    case Chat c -> ChatHandler.handle(body, conn);
                     case EntityData e -> EntityHandler.handle(e, conn, body);
                     case PlayerData pd -> PlayerHandler.handle(pd, conn, body);
                     case TransferAck a -> TransferAckHandler.handle(a, conn);

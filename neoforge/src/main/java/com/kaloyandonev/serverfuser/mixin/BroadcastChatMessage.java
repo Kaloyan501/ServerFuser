@@ -1,5 +1,6 @@
 package com.kaloyandonev.serverfuser.mixin;
 
+import com.kaloyandonev.serverfuser.ChatDelivery;
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.Messages.Chat;
@@ -49,13 +50,14 @@ public abstract class BroadcastChatMessage {
                 .map(k -> k.location().toString())
                 .orElse("minecraft:chat");
 
+        Component full = boundChatType.decorate(message.decoratedContent());
+        ChatDelivery.deliver(this.server, full);
         try {
-            Chat packet = new Chat(uuid, name, chatTypeKey, Component.Serializer.toJson(message.decoratedContent(), this.server.registryAccess()));
-            InterconnectClient.send(Packets.encode(packet));
+            InterconnectClient.send(Packets.encode(new Chat(uuid, name, chatTypeKey,
+                    Component.Serializer.toJson(full, this.server.registryAccess()))));
         } catch (IOException e) {
             Constants.LOG.error(e.toString());
         }
-
         ci.cancel();
     }
 }
