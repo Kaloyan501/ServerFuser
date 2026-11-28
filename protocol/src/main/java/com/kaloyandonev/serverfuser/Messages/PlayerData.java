@@ -48,8 +48,8 @@ public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID pla
         long txID = d.readLong();
         UUID playerUUID = Wire.readUuid(d);
         int playerGameMode = d.readInt();
-        String playerAdvancements = d.readUTF();
-        String playerStats = d.readUTF();
+        String playerAdvancements = new String(Wire.readBlob(d, 1_048_576), StandardCharsets.UTF_8);
+        String playerStats = new String(Wire.readBlob(d, 1_048_576), StandardCharsets.UTF_8);
         byte[] sha = new byte[32];
         d.readFully(sha);
         int nbtLen = d.readInt();
