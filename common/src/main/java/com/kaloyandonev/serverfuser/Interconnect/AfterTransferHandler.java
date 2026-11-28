@@ -12,9 +12,14 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.storage.LevelResource;
 
 import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.function.Consumer;
+import java.util.UUID;
+
+import static com.kaloyandonev.serverfuser.AtomicWriter.writeAtomic;
 
 public class AfterTransferHandler {
     public static void spawnEntity(byte[] nbt, String dimId, Consumer<Byte> ack, MinecraftServer s) {
@@ -42,12 +47,32 @@ public class AfterTransferHandler {
         });
     }
 
-    public static void spawnPlayer(byte[] nbt, String advancements, String stats, Consumer<Byte> ack, MinecraftServer s) {
+    public static void spawnPlayer(UUID playerUuid, byte[] nbt, String advancements, String stats, Consumer<Byte> ack, MinecraftServer s) {
         if (s == null) {
             ack.accept(MessageTypes.STATUS_INVALID_PLAYER);
             return;
         }
 
+        s.execute(() -> {
+            byte status;
+            try {
+                if (s.getPlayerList().getPlayer(playerUuid) != null) {
+                    status = MessageTypes.STATUS_DUPLICATE_UUID;
+                } else {
+                    String id = playerUuid.toString();
+                    writeAtomic(s.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(id + ".dat"), nbt);
+                    writeAtomic(s.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR).resolve(id + ".json"),
+                            advancements.getBytes(StandardCharsets.UTF_8));
+                    writeAtomic(s.getWorldPath(LevelResource.PLAYER_STATS_DIR).resolve(id + ".json"),
+                            stats.getBytes(StandardCharsets.UTF_8));
+                    status = MessageTypes.STATUS_OK;
+                }
+            } catch (Exception ex) {
+                Constants.LOG.error("player write failed", ex);
+                status = MessageTypes.STATUS_WRITE_FAILED;
+            }
+            ack.accept(status);
+        });
 
     }
 }
