@@ -49,6 +49,7 @@ public class ServerFuser {
             interconnectClient.start(modSetHash, ServerLifecycleHooks::getCurrentServer);
         } catch (Exception e) {
             Constants.LOG.error(e.toString());
+            fatal = true;
         }
     }
 

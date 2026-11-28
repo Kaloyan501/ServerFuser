@@ -38,8 +38,8 @@ public class ServerFuserVelocity {
         }
         Thread t = new Thread(() -> {
             try {
-                TCP.createInterconnectSocket(config.node("serverfuser-proxy", "port").getInt());
                 TransferRouter.startSweeper();
+                TCP.createInterconnectSocket(config.node("serverfuser-proxy", "port").getInt());
             } catch (Exception e) {
                 logger.error("Interconnect has blown up.", e);
             }
