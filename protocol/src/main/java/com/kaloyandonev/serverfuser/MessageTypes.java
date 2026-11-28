@@ -21,6 +21,7 @@ public final class MessageTypes {
     public static final byte STATUS_DUPLICATE_UUID = 7;
     public static final byte STATUS_EXCEPTION = 8;
     public static final byte STATUS_TIMEOUT = 9;
+    public static final byte STATUS_BAD_DIMENSION = 10;
 
     public static final byte ENTITYDATA = 4;
 
@@ -45,6 +46,7 @@ public final class MessageTypes {
             case STATUS_DUPLICATE_UUID   -> "DUPLICATE_UUID";
             case STATUS_EXCEPTION        -> "EXCEPTION";
             case STATUS_TIMEOUT          -> "TIMEOUT";
+            case STATUS_BAD_DIMENSION    -> "BAD_DIMENSION";
             default                      -> "UNKNOWN(" + s + ")";
         };
     }

@@ -9,9 +9,11 @@ import com.kaloyandonev.serverfuser.Transfers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
 import java.io.ByteArrayOutputStream;
@@ -42,6 +44,8 @@ public class EntityTransfer {
             if (entity == null) return;
 
             entity = entity.getRootVehicle();
+            ResourceKey<Level> dim = entity.level().dimension();
+            String dimId = dim.location().toString();
             UUID rootUuid = entity.getUUID();
             if (!entity.save(tag)) return;
 
@@ -71,7 +75,7 @@ public class EntityTransfer {
                 return null;
             });
 
-            InterconnectClient.send(Packets.encode(new EntityData(senderUuid, recieverUuid, txId, rootUuid, sha, nbt.length, nbt)));
+            InterconnectClient.send(Packets.encode(new EntityData(senderUuid, recieverUuid, txId, rootUuid, dimId, sha, nbt.length, nbt)));
         } catch(Exception e) {
             Constants.LOG.error(e.toString());
         }
