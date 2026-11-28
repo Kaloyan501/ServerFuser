@@ -21,12 +21,11 @@ public class TransferAckHandler {
         ShardConnection origin = CONNECTIONS.get(a.senderUUID());
         if (origin != null) origin.send(Packets.encode(a));
 
-        InterconnectRuntimeConstants.Handoff h = HANDOFFS.remove(key);
-        if (h != null && a.status() == MessageTypes.STATUS_OK) {
-            proxy.getPlayer(h.player()).ifPresent(p ->
-                    serverFor(h.targetShard()).ifPresent(rs ->
+        if (pend.player() != null && a.status() == MessageTypes.STATUS_OK) {
+            proxy.getPlayer(pend.player()).ifPresent(p ->
+                    serverFor(pend.target()).ifPresent(rs ->
                             p.createConnectionRequest(rs).connect().thenAccept(r -> {
-                                if (!r.isSuccessful()) { /* TODO: send UNFREEZE to origin */ }
+                                if (!r.isSuccessful()) { /* TODO: UNFREEZE to origin */ }
                             })));
         }
     }

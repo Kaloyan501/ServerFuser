@@ -5,6 +5,7 @@ import com.kaloyandonev.serverFuserVelocity.Interconnect.ShardConnection;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.Messages.TransferAck;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -16,7 +17,7 @@ import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRunt
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.PENDING;
 
 public class TransferRouter {
-    public static void forward(ShardConnection from, UUID receiver, long txId, byte[] body) throws IOException {
+    public static void forward(ShardConnection from, UUID receiver, long txId, byte[] body, @Nullable UUID player) throws IOException {
         ShardConnection target = CONNECTIONS.get(receiver);
         if (target == null || receiver.equals(from.shardId())) {
             from.send(Packets.encode(new TransferAck(from.shardId(), txId, MessageTypes.STATUS_TARGET_OFFLINE)));
@@ -27,7 +28,7 @@ public class TransferRouter {
                 .putLong(9, from.shardId().getLeastSignificantBits());
 
         var key = new InterconnectRuntimeConstants.TxKey(from.shardId(), txId);
-        PENDING.put(key, new InterconnectRuntimeConstants.Pending(receiver, System.currentTimeMillis() + 30_000));
+        PENDING.put(key, new InterconnectRuntimeConstants.Pending(receiver, System.currentTimeMillis() + 30_000, player));
         try {
             target.send(body);
         } catch (IOException e) {

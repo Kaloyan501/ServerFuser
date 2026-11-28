@@ -36,7 +36,7 @@ public class EntityHandler {
                 .putLong(1, conn.shardId().getMostSignificantBits())
                 .putLong(9, conn.shardId().getLeastSignificantBits());
 
-        forward(conn, e.recieverUUID(), e.txID(), body);
+        forward(conn, e.recieverUUID(), e.txID(), body, null);
 
         ServerFuserVelocity.logger.info("Got mob data for entityUUID: {} with length {} and sha {}\n", e.entityUUID().toString(), e.nbtLen(), HexFormat.of().formatHex(e.sha()));
         ServerFuserVelocity.logger.info(HexFormat.of().formatHex(e.nbt()));

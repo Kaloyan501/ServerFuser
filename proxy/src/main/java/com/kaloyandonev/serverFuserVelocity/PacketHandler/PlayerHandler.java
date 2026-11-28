@@ -13,7 +13,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.HANDOFFS;
 import static com.kaloyandonev.serverFuserVelocity.TransferRouter.forward;
 
 public class PlayerHandler {
@@ -29,8 +28,6 @@ public class PlayerHandler {
         ServerFuserVelocity.logger.info("Got player data for playerUUID: {} with length {} and sha {}\n", pd.playerUUID().toString(), pd.nbtLen(), HexFormat.of().formatHex(pd.sha()));
         ServerFuserVelocity.logger.info(HexFormat.of().formatHex(pd.nbt()));
 
-        HANDOFFS.put(new InterconnectRuntimeConstants.TxKey(conn.shardId(), pd.txID()), new InterconnectRuntimeConstants.Handoff(pd.playerUUID(), pd.recieverUUID()));
-
-        forward(conn, pd.recieverUUID(), pd.txID(), body);
+        forward(conn, pd.recieverUUID(), pd.txID(), body, pd.playerUUID());
     }
 }
