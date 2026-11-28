@@ -60,5 +60,15 @@ public abstract class BroadcastChatMessage {
         }
         ci.cancel();
     }
+
+    @Inject(method = "broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Z)V", at = @At("HEAD"))
+    private void serverfuser$relaySystem(Component message, boolean bypassHiddenChat, CallbackInfo ci) {
+        try {
+            InterconnectClient.send(Packets.encode(new Chat(new UUID(0, 0), "Server", "serverfuser:system",
+                    Component.Serializer.toJson(message, this.server.registryAccess()))));
+        } catch (IOException e) {
+            Constants.LOG.error(e.toString());
+        }
+    }
 }
 
