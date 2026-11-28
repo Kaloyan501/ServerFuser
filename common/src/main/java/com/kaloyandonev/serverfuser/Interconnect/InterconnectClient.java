@@ -145,6 +145,8 @@ public final class InterconnectClient {
             }
             case EntityData e -> AfterTransferHandler.spawnEntity(e.nbt(), e.dimId(), status -> sendAck(e.senderUUID(), e.txID(), status), server.get());
             case TransferAck a -> Transfers.complete(a.txId(), a.status());
+            case PlayerData pd -> AfterTransferHandler.spawnPlayer(pd.playerUUID(), pd.nbt(), pd.playerAdvancements(), pd.playerStats(),
+                    status -> sendAck(pd.senderUUID(), pd.txID(), status), server.get());
             default -> System.out.println("[ServerFuser] unexpected packet " + p);
         }
     }

@@ -2,8 +2,10 @@ package com.kaloyandonev.serverfuser.helpers.transfer.TransferHandlers;
 
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
+import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.Messages.PlayerData;
+import com.kaloyandonev.serverfuser.Transfers;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -42,6 +44,10 @@ public class PlayerTransfer {
                 byte[] sha = MessageDigest.getInstance("SHA-256").digest(nbt);   // 32 bytes
 
                 long txId = ThreadLocalRandom.current().nextLong();
+                Transfers.register(txId).whenComplete((status, t) -> {
+                    if (t != null) Constants.LOG.error("player transfer {} gave up: {}", txId, t.toString());
+                    else Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
+                });
 
                 InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt)));
             } catch (IOException | NoSuchAlgorithmException e) {

@@ -1,27 +1,32 @@
 package com.kaloyandonev.serverFuserVelocity.PacketHandler;
 
+import com.kaloyandonev.serverFuserVelocity.Interconnect.ShardConnection;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
+import com.kaloyandonev.serverfuser.MessageTypes;
+import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.Messages.PlayerData;
+import com.kaloyandonev.serverfuser.Messages.TransferAck;
 
 import java.io.IOException;
 import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
+import static com.kaloyandonev.serverFuserVelocity.TransferRouter.forward;
+
 public class PlayerHandler {
-    public static void handle(PlayerData pd){
-        try {
-            byte[] calcSha = MessageDigest.getInstance("SHA-256").digest(pd.nbt());
-
-            if (!MessageDigest.isEqual(calcSha, pd.sha())) {
-                throw new IOException("SHA Checksum invalid. Throwing data out.");
-            }
-
-        } catch (Exception e) {
-            ServerFuserVelocity.logger.error(e.toString());
+    public static void handle(PlayerData pd, ShardConnection conn, byte[] body) throws IOException {
+        byte[] calc;
+        try { calc = MessageDigest.getInstance("SHA-256").digest(pd.nbt()); }
+        catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        if (!MessageDigest.isEqual(calc, pd.sha())) {
+            conn.send(Packets.encode(new TransferAck(conn.shardId(), pd.txID(), MessageTypes.STATUS_CHECKSUM_INVALID)));
             return;
         }
 
         ServerFuserVelocity.logger.info("Got player data for playerUUID: {} with length {} and sha {}\n", pd.playerUUID().toString(), pd.nbtLen(), HexFormat.of().formatHex(pd.sha()));
         ServerFuserVelocity.logger.info(HexFormat.of().formatHex(pd.nbt()));
+
+        forward(conn, pd.recieverUUID(), pd.txID(), body);
     }
 }
