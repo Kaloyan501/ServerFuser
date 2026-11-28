@@ -43,7 +43,7 @@ public class PlayerTransfer {
 
                 long txId = ThreadLocalRandom.current().nextLong();
 
-                InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAchievements(playerUuid), getPlayerStats(playerUuid), sha, nbt.length, nbt)));
+                InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt)));
             } catch (IOException | NoSuchAlgorithmException e) {
                 Constants.LOG.error(e.toString());
             }

@@ -1,16 +1,13 @@
 package com.kaloyandonev.serverfuser.helpers.transfer;
 
-import com.google.gson.Gson;
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-import com.mojang.serialization.JsonOps;
-import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.PlayerAdvancements;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.OptionalInt;
 import java.util.UUID;
 
@@ -29,42 +26,17 @@ public class GetPlayerParameters {
         );
     }
 
-    public static String getPlayerAchievements(UUID playerUUID) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-        if (server == null) return null;
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-        if (player == null) return null;
-
-        JsonObject result = new JsonObject();
-
-        for (AdvancementHolder advancement :
-                server.getAdvancements().getAllAdvancements()) {
-
-            AdvancementProgress progress =
-                    player.getAdvancements().getOrStartProgress(advancement);
-
-            if (!progress.hasProgress()) continue;
-
-            JsonElement encoded = AdvancementProgress.CODEC
-                    .encodeStart(JsonOps.INSTANCE, progress)
-                    .getOrThrow();
-
-            result.add(advancement.id().toString(), encoded);
-        }
-
-        return new Gson().toJson(result);
+    /** Server thread only. Flushes vanilla's advancements/<uuid>.json and returns it verbatim (incl. DataVersion). */
+    public static String getPlayerAdvancements(ServerPlayer player) throws IOException {
+        player.getAdvancements().save();
+        return Files.readString(player.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR)
+                .resolve(player.getStringUUID() + ".json"), StandardCharsets.UTF_8);
     }
 
-    public static String getPlayerStats(UUID playerUUID) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-
-        if (server == null) return null;
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-
-        if (player == null) return null;
-
-        return player.getStats().toJson();
+    /** Server thread only. Flushes vanilla's stats/<uuid>.json and returns it verbatim (incl. DataVersion). */
+    public static String getPlayerStats(ServerPlayer player) throws IOException {
+        player.getStats().save();
+        return Files.readString(player.server.getWorldPath(LevelResource.PLAYER_STATS_DIR)
+                .resolve(player.getStringUUID() + ".json"), StandardCharsets.UTF_8);
     }
 }

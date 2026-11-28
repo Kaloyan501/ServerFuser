@@ -6,6 +6,7 @@ import com.kaloyandonev.serverfuser.Messages.Helpers.Wire;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID playerUUID, int playerGameMode, String playerAdvancements, String playerStats,byte[] sha, int nbtLen, byte[] nbt) implements Packet{
@@ -34,8 +35,8 @@ public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID pla
         o.writeLong(txID);
         Wire.writeUuid(o, playerUUID);
         o.writeInt(playerGameMode);
-        o.writeUTF(playerAdvancements);
-        o.writeUTF(playerStats);
+        Wire.writeBlob(o, playerAdvancements.getBytes(StandardCharsets.UTF_8));
+        Wire.writeBlob(o, playerStats.getBytes(StandardCharsets.UTF_8));
         o.write(sha);
         o.writeInt(nbtLen);
         o.write(nbt);
