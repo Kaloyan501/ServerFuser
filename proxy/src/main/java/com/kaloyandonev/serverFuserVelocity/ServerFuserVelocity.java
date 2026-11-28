@@ -7,11 +7,14 @@ import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
+import com.velocitypowered.api.proxy.server.RegisteredServer;
 import org.slf4j.Logger;
 import org.spongepowered.configurate.ConfigurationNode;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.util.Optional;
+import java.util.UUID;
 
 @Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT")
 public class ServerFuserVelocity {
@@ -19,7 +22,7 @@ public class ServerFuserVelocity {
     public static Logger logger;
     public static ProxyServer proxy;
     private final Path dataDir;
-    private ConfigurationNode config;
+    public static ConfigurationNode config;
 
 
     @Inject
@@ -47,4 +50,15 @@ public class ServerFuserVelocity {
         t.setDaemon(true);
         t.start();
     }
+    public static Optional<RegisteredServer> serverFor(UUID shardId) {
+        String name = config.node("serverfuser-proxy", "shards", shardId.toString()).getString();
+        if (name == null) {
+            logger.warn("No Velocity server mapped for shard {} (serverfuser-proxy.shards)", shardId);
+            return Optional.empty();
+        }
+        Optional<RegisteredServer> rs = proxy.getServer(name);
+        if (rs.isEmpty()) logger.warn("Shard {} maps to '{}', which isn't registered in velocity.toml", shardId, name);
+        return rs;
+    }
+
 }

@@ -26,14 +26,14 @@ public class GetPlayerParameters {
         );
     }
 
-    /** Server thread only. Flushes vanilla's advancements/<uuid>.json and returns it verbatim (incl. DataVersion). */
+    /** Server thread only. Flushes vanilla's advancements/uuid.json and returns it verbatim (incl. DataVersion). */
     public static String getPlayerAdvancements(ServerPlayer player) throws IOException {
         player.getAdvancements().save();
         return Files.readString(player.server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR)
                 .resolve(player.getStringUUID() + ".json"), StandardCharsets.UTF_8);
     }
 
-    /** Server thread only. Flushes vanilla's stats/<uuid>.json and returns it verbatim (incl. DataVersion). */
+    /** Server thread only. Flushes vanilla's stats/uuid.json and returns it verbatim (incl. DataVersion). */
     public static String getPlayerStats(ServerPlayer player) throws IOException {
         player.getStats().save();
         return Files.readString(player.server.getWorldPath(LevelResource.PLAYER_STATS_DIR)

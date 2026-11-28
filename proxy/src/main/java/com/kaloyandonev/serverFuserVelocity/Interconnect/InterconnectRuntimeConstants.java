@@ -13,4 +13,7 @@ public class InterconnectRuntimeConstants {
     public record TxKey(UUID sender, long txId) {}
     public record Pending(UUID target, long expiresAtMs) {}
     public static final ConcurrentHashMap<TxKey, Pending> PENDING = new ConcurrentHashMap<>();
+
+    public record Handoff(UUID player, UUID targetShard) {}
+    public static final ConcurrentHashMap<TxKey, Handoff> HANDOFFS = new ConcurrentHashMap<>();
 }
