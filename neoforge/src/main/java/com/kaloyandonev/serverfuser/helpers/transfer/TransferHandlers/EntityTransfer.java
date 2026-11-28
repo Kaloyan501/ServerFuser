@@ -42,6 +42,7 @@ public class EntityTransfer {
             if (entity == null) return;
 
             entity = entity.getRootVehicle();
+            UUID rootUuid = entity.getUUID();
             if (!entity.save(tag)) return;
 
             NbtUtils.addCurrentDataVersion(tag);
@@ -59,8 +60,8 @@ public class EntityTransfer {
             result.thenAccept(status -> {
                 if (status == MessageTypes.STATUS_OK) {
                     s.execute(() -> {                       // world access: server thread
-                        Entity e = findEntity(s, entityUuid);  // same loop over s.getAllLevels() as before
-                        if (e != null) e.discard();
+                        Entity root = findEntity(s, rootUuid);
+                        if (root != null) root.getSelfAndPassengers().toList().forEach(Entity::discard);
                     });
                 } else {
                     System.out.println("transfer " + txId + " failed: " + statusName(status));
@@ -70,7 +71,7 @@ public class EntityTransfer {
                 return null;
             });
 
-            InterconnectClient.send(Packets.encode(new EntityData(senderUuid, recieverUuid, txId, entityUuid, sha, nbt.length, nbt)));
+            InterconnectClient.send(Packets.encode(new EntityData(senderUuid, recieverUuid, txId, rootUuid, sha, nbt.length, nbt)));
         } catch(Exception e) {
             Constants.LOG.error(e.toString());
         }
