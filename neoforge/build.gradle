@@ -20,6 +20,7 @@ dependencies {
 }
 
 neoForge {
+    validateAccessTransformers = true
     version = neoforge_version
     // Automatically enable neoforge AccessTransformers if the file exists
     //noinspection SpellCheckingInspection

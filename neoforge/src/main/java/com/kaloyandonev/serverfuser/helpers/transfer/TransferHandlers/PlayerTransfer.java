@@ -18,6 +18,8 @@ import java.security.NoSuchAlgorithmException;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import static com.kaloyandonev.serverfuser.helpers.transfer.GetPlayerParameters.*;
+
 public class PlayerTransfer {
     public static void sendSaveFile(UUID playerUuid, UUID recieverUuid){
         MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
@@ -41,7 +43,7 @@ public class PlayerTransfer {
 
                 long txId = ThreadLocalRandom.current().nextLong();
 
-                InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, sha, nbt.length, nbt)));
+                InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAchievements(playerUuid), getPlayerStats(playerUuid), sha, nbt.length, nbt)));
             } catch (IOException | NoSuchAlgorithmException e) {
                 Constants.LOG.error(e.toString());
             }

@@ -41,4 +41,13 @@ public class AfterTransferHandler {
             ack.accept(status);                // send TRANSFER_ACK from here, after the result is known
         });
     }
+
+    public static void spawnPlayer(byte[] nbt, String advancements, String stats, Consumer<Byte> ack, MinecraftServer s) {
+        if (s == null) {
+            ack.accept(MessageTypes.STATUS_INVALID_PLAYER);
+            return;
+        }
+
+
+    }
 }

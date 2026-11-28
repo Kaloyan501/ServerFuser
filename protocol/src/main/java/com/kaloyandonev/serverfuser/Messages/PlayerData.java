@@ -8,7 +8,7 @@ import java.io.DataOutputStream;
 import java.io.IOException;
 import java.util.UUID;
 
-public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID playerUUID, byte[] sha, int nbtLen, byte[] nbt) implements Packet{
+public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID playerUUID, int playerGameMode, String playerAdvancements, String playerStats,byte[] sha, int nbtLen, byte[] nbt) implements Packet{
     /**
      * Implementation of the Playerdata ServerFuser packet type. This packet is used when transferring a player between servers.
      * See Javadoc on Packets for more info about how to read/write a packet.
@@ -16,6 +16,9 @@ public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID pla
      * @param recieverUUID UUID of the shard receiving the player
      * @param txID Unique transmit ID for tracking if the player transfer has completed successfully.
      * @param playerUUID UUID of the player
+     * @param playerGameMode Game mode of the player. Stored here because during transfers, the player is set to spectator mode to prevent duplication glitches.
+     * @param playerAdvancements JSON serialized data of the player's advancements.
+     * @param playerStats JSON serialized data of the player's stats.
      * @param sha SHA256 of the NBT
      * @param nbtLen Length of the NBT
      * @param nbt Byte array of the NBT
@@ -30,6 +33,9 @@ public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID pla
         Wire.writeUuid(o, recieverUUID);
         o.writeLong(txID);
         Wire.writeUuid(o, playerUUID);
+        o.writeInt(playerGameMode);
+        o.writeUTF(playerAdvancements);
+        o.writeUTF(playerStats);
         o.write(sha);
         o.writeInt(nbtLen);
         o.write(nbt);
@@ -40,12 +46,15 @@ public record PlayerData(UUID senderUUID, UUID recieverUUID, long txID, UUID pla
         UUID recieverUUID = Wire.readUuid(d);
         long txID = d.readLong();
         UUID playerUUID = Wire.readUuid(d);
+        int playerGameMode = d.readInt();
+        String playerAdvancements = d.readUTF();
+        String playerStats = d.readUTF();
         byte[] sha = new byte[32];
         d.readFully(sha);
         int nbtLen = d.readInt();
         byte[] nbt = new byte[nbtLen];
         d.readFully(nbt);
-        return new PlayerData(senderUUID, recieverUUID, txID, playerUUID, sha, nbtLen, nbt);
+        return new PlayerData(senderUUID, recieverUUID, txID, playerUUID, playerGameMode, playerAdvancements, playerStats, sha, nbtLen, nbt);
     }
 }
 
