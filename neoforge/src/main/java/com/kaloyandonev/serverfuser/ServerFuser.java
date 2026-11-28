@@ -26,7 +26,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import java.util.UUID;
 
 @Mod(value = Constants.MOD_ID, dist = Dist.DEDICATED_SERVER)
-@EventBusSubscriber(modid = Constants.MOD_ID)
+@EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.DEDICATED_SERVER)
 public class ServerFuser {
     static volatile boolean fatal = false;
 
