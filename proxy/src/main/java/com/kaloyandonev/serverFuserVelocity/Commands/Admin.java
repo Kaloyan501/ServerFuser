@@ -22,6 +22,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.CONNECTIONS;
+import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.PENDING;
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.modHashSet;
 
 public class Admin {
@@ -32,7 +33,7 @@ public class Admin {
         boolean sidebar = proxy.getPluginManager().isLoaded("velocity-scoreboard-api"); // same id as in your @Dependency
 
         LiteralArgumentBuilder<CommandSource> root =
-                BrigadierCommand.literalArgumentBuilder("serverfuserinterconnect")
+                BrigadierCommand.literalArgumentBuilder("sfi")
                         .requires(source -> source.hasPermission("serverfuser.admin"))
                         .executes(context -> {
                             context.getSource().sendMessage(Component.text("This command requires an argument.", NamedTextColor.RED));
@@ -98,6 +99,13 @@ public class Admin {
                 : shard.uuid().toString();
     }
 
+    public static long pendingOutgoing(UUID shard) {
+        return PENDING.keySet().stream().filter(k -> k.sender().equals(shard)).count();
+    }
+    public static long pendingIncoming(UUID shard) {
+        return PENDING.values().stream().filter(p -> p.target().equals(shard)).count();
+    }
+
     // --------------------------------------------------
     // Regular status command
     // --------------------------------------------------
@@ -138,6 +146,12 @@ public class Admin {
                         .append(Component.text(hash, NamedTextColor.WHITE))
         );
 
+        source.sendMessage(
+                Component.text("Pending transfers: ", NamedTextColor.WHITE)
+                        .append(Component.text(PENDING.size(),
+                        PENDING.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.YELLOW))
+                );
+
         source.sendMessage(Component.text("Shard status: "));
 
         for (ShardInfo.ShardInfoRecord shard : shards) {
@@ -157,6 +171,10 @@ public class Admin {
                     .append(Component.newline())
                     .append(Component.text("Status: "))
                     .append(Component.text(textStatus, statusColor))
+                    .append(Component.newline())
+                    .append(Component.text("Pending: "))
+                    .append(Component.text(pendingOutgoing(uuid) + " out / " + pendingIncoming(uuid) + " in",
+                    NamedTextColor.WHITE))
                     .append(Component.newline())
                     .append(Component.text(
                             "Click the status icon to copy the shard UUID!",

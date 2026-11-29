@@ -21,6 +21,8 @@ import static com.kaloyandonev.serverFuserVelocity.Commands.Admin.getShardDispla
 import static com.kaloyandonev.serverFuserVelocity.Commands.Admin.getShardStatusColor;
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.modHashSet;
 
+import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.PENDING;
+
 public class OptionalSidebar {
 
     private static final String STATUS_OBJECTIVE = "sf_interconnect";
@@ -225,6 +227,12 @@ public class OptionalSidebar {
                         ))
                         .append(Component.text(" / ", NamedTextColor.GRAY))
                         .append(Component.text(hash, NamedTextColor.WHITE))
+        );
+
+        lines.add(
+                Component.text("Pending: ", NamedTextColor.GRAY)
+                        .append(Component.text(String.valueOf(PENDING.size()),
+                PENDING.isEmpty() ? NamedTextColor.GREEN : NamedTextColor.YELLOW))
         );
 
         lines.add(Component.text(" "));
