@@ -48,7 +48,7 @@ public class PlayerTransfer {
                 Transfers.register(txId).whenComplete((status, t) -> {
                     if (t != null) Constants.LOG.error("player transfer {} gave up: {}", txId, t.toString());
                     else {
-                        TransferState.addDeparting(playerUuid);
+                        if (status == MessageTypes.STATUS_OK) TransferState.addDeparting(playerUuid);
                         Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
                     }
                 });
