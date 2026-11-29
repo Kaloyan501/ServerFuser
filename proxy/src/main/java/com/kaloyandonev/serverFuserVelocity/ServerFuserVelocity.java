@@ -64,10 +64,11 @@ public class ServerFuserVelocity {
         t.start();
 
         CommandManager commandManager = proxy.getCommandManager();
-        CommandMeta commandMeta = commandManager.metaBuilder("serverfuserinterconnect")
+        BrigadierCommand commandToRegister = Admin.createAdminCommand(proxy, this);
+        CommandMeta commandMeta = commandManager.metaBuilder(commandToRegister)
+                .aliases("serverfuserinterconnect")
                 .plugin(this)
                 .build();
-        BrigadierCommand commandToRegister = Admin.createAdminCommand(proxy, this);
         commandManager.register(commandMeta, commandToRegister);
     }
     public static Optional<RegisteredServer> serverFor(UUID shardId) {
