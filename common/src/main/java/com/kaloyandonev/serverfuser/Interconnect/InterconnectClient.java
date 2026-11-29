@@ -104,7 +104,10 @@ public final class InterconnectClient {
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
             }
             try { //noinspection BusyWait
-                Thread.sleep(backoff); } catch (InterruptedException e) { return; }
+                Thread.sleep(backoff);
+            } catch (InterruptedException e) {
+                return;
+            }
             backoff = Math.min(backoff * 2, 15000);
         }
     }

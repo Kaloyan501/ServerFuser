@@ -25,7 +25,10 @@ import static com.kaloyandonev.serverfuser.AtomicWriter.writeAtomic;
 public class AfterTransferHandler {
     public static void spawnEntity(byte[] nbt, String dimId, Consumer<Byte> ack, MinecraftServer s) {
         //MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
-        if (s == null) { ack.accept(MessageTypes.STATUS_INVALID_PLAYER); return; }   // pick/add a fitting status
+        if (s == null) {
+            ack.accept(MessageTypes.STATUS_INVALID_PLAYER);
+            return;
+        }   // pick/add a fitting status
 
         s.execute(() -> {
             byte status;

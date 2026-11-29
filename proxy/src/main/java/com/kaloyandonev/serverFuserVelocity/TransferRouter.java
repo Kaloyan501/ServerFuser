@@ -38,7 +38,12 @@ public class TransferRouter {
     }
 
     static void startSweeper() {
-        var ses = Executors.newSingleThreadScheduledExecutor(r -> { var t = new Thread(r, "tx-sweeper"); t.setDaemon(true); return t; });
+        var ses = Executors.newSingleThreadScheduledExecutor(r -> {
+            var t = new Thread(r, "tx-sweeper");
+            t.setDaemon(true);
+            return t;
+        });
+
         ses.scheduleAtFixedRate(() -> {
             long now = System.currentTimeMillis();
             PENDING.forEach((k, v) -> {
