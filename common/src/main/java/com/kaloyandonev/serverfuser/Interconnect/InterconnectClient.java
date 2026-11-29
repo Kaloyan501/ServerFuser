@@ -78,6 +78,7 @@ public final class InterconnectClient {
                 socket.connect(new InetSocketAddress(host, port), 5000);
                 socket.setTcpNoDelay(true);
                 socket.setKeepAlive(true);
+                socket.setSoTimeout(15_000);
                 backoff = 1000; // reset after a successful connect
 
                 var out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
@@ -98,7 +99,10 @@ public final class InterconnectClient {
                 while (running && reader.isAlive()) {
 
                     if (System.nanoTime() - lastPing >= PING_INTERVAL_NS) {
-                        out.write(Packets.encode(new Ping()));
+                        byte[] ping = Packets.encode(new Ping());
+                        out.writeInt(ping.length);
+                        out.write(ping);
+                        out.flush();
                         lastPing = System.nanoTime();
                     }
 
@@ -166,6 +170,7 @@ public final class InterconnectClient {
     }
 
     private void onReadPacket(Packet p, Supplier<MinecraftServer> server) {
+        if (connected) lastLinkUpNs = System.nanoTime();
         switch (p) {
             case HandshakeResponse r -> {
                 if (r.status().equals(MessageTypes.HS_OK)) {
@@ -189,6 +194,7 @@ public final class InterconnectClient {
                     if (msg != null) ChatDelivery.deliver(s, msg);
                 });
             }
+            case Ping ignored -> { }
             default -> System.out.println("[ServerFuser] unexpected packet " + p);
         }
     }
