@@ -20,6 +20,7 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 
@@ -83,5 +84,10 @@ public class ServerFuser {
     @SubscribeEvent
     public static void onServerAboutToStart(ServerAboutToStartEvent event) {
         if (fatal) throw new IllegalStateException("ServerFuser: rejected by the interconnect, refusing to start");
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent e) {
+        PlayerTransfer.onLogout(e.getEntity().getUUID());
     }
 }

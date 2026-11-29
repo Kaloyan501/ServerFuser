@@ -46,6 +46,7 @@ public record EntityData(UUID senderUUID, UUID recieverUUID, long txID, UUID ent
         byte[] sha = new byte[32];
         d.readFully(sha);
         int nbtLen = d.readInt();
+        if (nbtLen < 0 || nbtLen > d.available()) throw new IOException("bad nbt length " + nbtLen);
         byte[] nbt = new byte[nbtLen];
         d.readFully(nbt);
         return new EntityData(senderUUID, recieverUUID, txID, entityUUID, dimId, sha, nbtLen, nbt);
