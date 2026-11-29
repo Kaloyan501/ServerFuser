@@ -1,9 +1,14 @@
 package com.kaloyandonev.serverFuserVelocity;
 
 import com.google.inject.Inject;
+import com.kaloyandonev.serverFuserVelocity.Commands.Admin;
 import com.kaloyandonev.serverFuserVelocity.Interconnect.TCP;
+import com.velocitypowered.api.command.BrigadierCommand;
+import com.velocitypowered.api.command.CommandManager;
+import com.velocitypowered.api.command.CommandMeta;
 import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.proxy.ProxyInitializeEvent;
+import com.velocitypowered.api.plugin.Dependency;
 import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
@@ -16,7 +21,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 
-@Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT")
+@Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT", dependencies = {@Dependency(id = "velocity-scoreboard-api")})
 public class ServerFuserVelocity {
 
     public static Logger logger;
@@ -24,6 +29,8 @@ public class ServerFuserVelocity {
     private final Path dataDir;
     public static ConfigurationNode config;
 
+    private static volatile long interconnectStartedAtNanos;
+    private static volatile Thread interconnectThread;
 
     @Inject
     public ServerFuserVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataDir) {
@@ -40,15 +47,28 @@ public class ServerFuserVelocity {
             ServerFuserVelocity.logger.error(e.toString());
         }
         Thread t = new Thread(() -> {
+            interconnectStartedAtNanos = System.nanoTime();
+
             try {
                 TransferRouter.startSweeper();
-                TCP.createInterconnectSocket(config.node("serverfuser-proxy", "port").getInt());
+                TCP.createInterconnectSocket(
+                        config.node("serverfuser-proxy", "port").getInt()
+                );
             } catch (Exception e) {
                 logger.error("Interconnect has blown up.", e);
             }
         }, "ServerFuser-Interconnect-Listener");
+
         t.setDaemon(true);
+        interconnectThread = t;
         t.start();
+
+        CommandManager commandManager = proxy.getCommandManager();
+        CommandMeta commandMeta = commandManager.metaBuilder("serverfuserinterconnect")
+                .plugin(this)
+                .build();
+        BrigadierCommand commandToRegister = Admin.createAdminCommand(proxy, this);
+        commandManager.register(commandMeta, commandToRegister);
     }
     public static Optional<RegisteredServer> serverFor(UUID shardId) {
         String name = config.node("serverfuser-proxy", "shards", shardId.toString()).getString();
@@ -61,4 +81,22 @@ public class ServerFuserVelocity {
         return rs;
     }
 
+
+    public static String getInterconnectUptime() {
+        if (interconnectStartedAtNanos == 0 || !interconnectThread.isAlive()) {
+            return "00:00:00";
+        }
+
+        long seconds = (System.nanoTime() - interconnectStartedAtNanos)
+                / 1_000_000_000L;
+
+        long hours = seconds / 3600;
+        long minutes = (seconds % 3600) / 60;
+        long remainingSeconds = seconds % 60;
+
+        return String.format(
+                "%02d:%02d:%02d",
+                hours, minutes, remainingSeconds
+        );
+    }
 }

@@ -10,6 +10,7 @@ plugins {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
+    maven("https://repo.william278.net/releases")
 }
 
 dependencies {
@@ -17,6 +18,7 @@ dependencies {
     annotationProcessor("com.velocitypowered:velocity-api:4.2.1-SNAPSHOT")
     implementation("org.spongepowered:configurate-yaml:4.2.0")
     implementation(project(":protocol"))
+    compileOnly("net.william278:velocityscoreboardapi:2.1.1")
 }
 
 java {
@@ -45,6 +47,6 @@ tasks.jar {
 
 tasks {
     runVelocity {
-        velocityVersion("3.4.0-SNAPSHOT")
+        velocityVersion("4.3.1")
     }
 }

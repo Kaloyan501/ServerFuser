@@ -10,14 +10,22 @@ public final class ShardConnection {
     private final UUID shardId;
     private final Socket socket;
     private final DataOutputStream out;
+    private final int dataVer;
+    private final byte[] modHashSet;
 
-    public ShardConnection(UUID shardId, Socket socket) throws IOException {
+    public ShardConnection(UUID shardId, Socket socket, int dataVer, byte[] modHashSet) throws IOException {
         this.shardId = shardId;
         this.socket = socket;
         this.out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+        this.dataVer = dataVer;
+        this.modHashSet = modHashSet;
     }
 
     public UUID shardId() { return shardId; }
+
+    public int dataVer() { return dataVer; }
+
+    public byte[] modHashSet() { return modHashSet; }
 
     /** Frames and sends one packet body. Safe to call from any thread. */
     public synchronized void send(byte[] body) throws IOException {

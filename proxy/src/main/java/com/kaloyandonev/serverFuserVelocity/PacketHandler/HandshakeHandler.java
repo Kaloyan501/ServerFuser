@@ -56,7 +56,7 @@ public class HandshakeHandler {
             return null;
         }
 
-        ShardConnection conn = new ShardConnection(h.shardUUID(), socket);
+        ShardConnection conn = new ShardConnection(h.shardUUID(), socket, h.dataVer(), h.modHashSet());
         ShardConnection old = CONNECTIONS.put(h.shardUUID(), conn);
         if (old != null) old.close();
         conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK)));
@@ -67,7 +67,7 @@ public class HandshakeHandler {
     private static void reject(Socket socket, UUID shardId, String status) {
         ServerFuserVelocity.logger.info(status);
         try {
-            ShardConnection c = new ShardConnection(shardId, socket);
+            ShardConnection c = new ShardConnection(shardId, socket, 0, new byte[0]);
             c.send(Packets.encode(new HandshakeResponse(status)));
         }
         catch (IOException ignored) { }
