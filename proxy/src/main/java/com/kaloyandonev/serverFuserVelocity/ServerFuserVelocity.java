@@ -21,7 +21,7 @@ import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
 
-@Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT", dependencies = {@Dependency(id = "velocity-scoreboard-api")})
+@Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT", dependencies = {@Dependency(id = "velocity-scoreboard-api", optional = true)})
 public class ServerFuserVelocity {
 
     public static Logger logger;
