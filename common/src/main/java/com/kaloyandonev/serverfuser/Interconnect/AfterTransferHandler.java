@@ -1,6 +1,7 @@
 package com.kaloyandonev.serverfuser.Interconnect;
 
 import com.kaloyandonev.serverfuser.Constants;
+import com.kaloyandonev.serverfuser.TransferState;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -65,6 +66,7 @@ public class AfterTransferHandler {
                             advancements.getBytes(StandardCharsets.UTF_8));
                     writeAtomic(s.getWorldPath(LevelResource.PLAYER_STATS_DIR).resolve(id + ".json"),
                             stats.getBytes(StandardCharsets.UTF_8));
+                    TransferState.addArriving(playerUuid);
                     status = MessageTypes.STATUS_OK;
                 }
             } catch (Exception ex) {

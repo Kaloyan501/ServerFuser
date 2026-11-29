@@ -5,6 +5,9 @@ import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.Messages.Chat;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.TransferState;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.PlayerChatMessage;
@@ -69,6 +72,13 @@ public abstract class BroadcastChatMessage {
         } catch (IOException e) {
             Constants.LOG.error(e.toString());
         }
+    }
+
+    @WrapWithCondition(method = "placeNewPlayer", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/players/PlayerList;broadcastSystemMessage(Lnet/minecraft/network/chat/Component;Z)V"))
+    private boolean serverfuser$skipJoin(PlayerList self, Component msg, boolean bypass,
+                                         @Local(argsOnly = true) ServerPlayer player) {
+        return !TransferState.consumeArriving(player.getUUID());
     }
 }
 

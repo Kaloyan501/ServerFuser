@@ -1,6 +1,7 @@
 package com.kaloyandonev.serverfuser.helpers.transfer.TransferHandlers;
 
 import com.kaloyandonev.serverfuser.Constants;
+import com.kaloyandonev.serverfuser.TransferState;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
@@ -49,6 +50,7 @@ public class PlayerTransfer {
                     else Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
                 });
 
+                TransferState.addDeparting(playerUuid);
                 InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt)));
             } catch (IOException | NoSuchAlgorithmException e) {
                 Constants.LOG.error(e.toString());
