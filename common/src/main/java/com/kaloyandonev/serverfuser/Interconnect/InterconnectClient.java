@@ -27,17 +27,25 @@ public final class InterconnectClient {
     private static final BlockingQueue<byte[]> outbox = new LinkedBlockingQueue<>(1024); // bounded
     private volatile boolean running = true;
 
+    private static final long PING_INTERVAL_NS = TimeUnit.SECONDS.toNanos(5);
+    long lastPing = System.nanoTime();
+
     private static final java.util.concurrent.atomic.AtomicInteger IDS =
             new java.util.concurrent.atomic.AtomicInteger();
     private final int id = IDS.incrementAndGet();
     private final UUID shardId;
 
     private final Runnable onFatal;
+    private final long lossTimeoutNs;
+    private volatile long lastLinkUpNs = System.nanoTime();
+    private static volatile boolean connected = false;
 
-    public InterconnectClient(String host, int port, Runnable onFatal) {
+
+    public InterconnectClient(String host, int port, int lossTimeoutSeconds, Runnable onFatal) {
         this.host = host;
         this.port = port;
         this.onFatal = onFatal;
+        this.lossTimeoutNs = TimeUnit.SECONDS.toNanos(lossTimeoutSeconds);
 
         Constants.LOG.info("[ServerFuser #{}] created", id);
         try {
@@ -46,6 +54,8 @@ public final class InterconnectClient {
             throw new RuntimeException("Could not load or create the shard ID", e);
         }
     }
+
+    public static boolean isConnected() { return connected; }
 
     public void start(byte[] modHashSet, Supplier<MinecraftServer> server) {
         Constants.LOG.info("[ServerFuser #{}] client started: {}", id, System.identityHashCode(this));
@@ -71,6 +81,7 @@ public final class InterconnectClient {
                 backoff = 1000; // reset after a successful connect
 
                 var out = new DataOutputStream(new BufferedOutputStream(socket.getOutputStream()));
+
                 var in  = new DataInputStream(socket.getInputStream());
 
                 byte[] hs = Packets.encode(new Handshake(shardId, MessageTypes.PROTOCOL_VER, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), modHashSet));
@@ -85,6 +96,12 @@ public final class InterconnectClient {
                 reader.start();
 
                 while (running && reader.isAlive()) {
+
+                    if (System.nanoTime() - lastPing >= PING_INTERVAL_NS) {
+                        out.write(Packets.encode(new Ping()));
+                        lastPing = System.nanoTime();
+                    }
+
                     byte[] msg = outbox.poll(1, TimeUnit.SECONDS);
                     if (msg == null) continue;
                     out.writeInt(msg.length);
@@ -101,14 +118,25 @@ public final class InterconnectClient {
                 System.out.println("[ServerFuser #" + id + "] reader ended: " + t);
             }
             finally {
+                connected = false;
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
+                outbox.clear(); //Clear inflight. Prevents dupe glithes.
+                Transfers.failAll(MessageTypes.STATUS_TARGET_OFFLINE);
+
+            }
+            if (running && System.nanoTime() - lastLinkUpNs > lossTimeoutNs) {
+                Constants.LOG.error("[ServerFuser] No interconnect link for {} s, shutting down",
+                        TimeUnit.NANOSECONDS.toSeconds(lossTimeoutNs));
+                running = false;
+                onFatal.run();
+                return;
             }
             try { //noinspection BusyWait
                 Thread.sleep(backoff);
             } catch (InterruptedException e) {
                 return;
             }
-            backoff = Math.min(backoff * 2, 15000);
+            backoff = Math.min(backoff * 2, 5000);
         }
     }
 
@@ -141,7 +169,9 @@ public final class InterconnectClient {
         switch (p) {
             case HandshakeResponse r -> {
                 if (r.status().equals(MessageTypes.HS_OK)) {
-                    Constants.LOG.error("[ServerFuser] Handshake accepted");
+                    lastLinkUpNs = System.nanoTime();
+                    connected = true;
+                    Constants.LOG.info("[ServerFuser] Handshake accepted");
                 } else {
                     Constants.LOG.error("[ServerFuser] Rejected by proxy: {}", r.status());
                     running = false;       // stop retrying; the config has to be fixed

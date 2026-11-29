@@ -32,6 +32,8 @@ public final class MessageTypes {
     public static final String HS_DATAVER_MISMATCH = "DATAVER_MISMATCH";
     public static final String HS_MODHASHSET_MISMATCH = "MODHASHSET_MISMATCH";
 
+    public static final byte PING = 6;
+
     private MessageTypes() {}
 
     public static String statusName(byte s) {

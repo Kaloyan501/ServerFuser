@@ -42,7 +42,7 @@ public class ServerFuser {
     private void onCommonSetup(FMLCommonSetupEvent event){
         try {
             interconnectClient =
-                    new InterconnectClient(ConfigNeo.HOST.get(), ConfigNeo.PORT.get(), () -> {
+                    new InterconnectClient(ConfigNeo.HOST.get(), ConfigNeo.PORT.get(), ConfigNeo.PROXY_LOSS_TIMEOUT.get(), () -> {
                         MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
                         if (s != null) s.halt(false);
                         else fatal = true;

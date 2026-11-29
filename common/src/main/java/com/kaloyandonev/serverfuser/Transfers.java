@@ -18,4 +18,12 @@ public final class Transfers {
         var f = PENDING.get(txId);
         if (f != null) f.complete(status);
     }
+
+    /**
+     * Fails all transfers that are in flight. Only called when a serious failure happens.
+     * @param status - Why all in-flight data is getting removed.
+     */
+    public static void failAll(byte status) {
+        PENDING.values().forEach(f -> f.complete(status));
+    }
 }

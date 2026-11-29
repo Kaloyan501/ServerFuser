@@ -54,6 +54,8 @@ public class TCP {
         ShardConnection conn = null;
 
         try (socket; var input = new DataInputStream(new BufferedInputStream(socket.getInputStream()))) {
+            socket.setSoTimeout(15_000);
+            socket.setTcpNoDelay(true);
             System.out.println("Client connected: " + socket.getRemoteSocketAddress());
             while (true) {
                 int len = input.readInt();
@@ -74,6 +76,7 @@ public class TCP {
                     case EntityData e -> EntityHandler.handle(e, conn, body);
                     case PlayerData pd -> PlayerHandler.handle(pd, conn, body);
                     case TransferAck a -> TransferAckHandler.handle(a, conn);
+                    case Ping ignored -> conn.send(body);
                     default -> {}
                 }
             }
