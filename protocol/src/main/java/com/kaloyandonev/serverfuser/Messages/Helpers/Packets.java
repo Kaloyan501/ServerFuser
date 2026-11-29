@@ -52,6 +52,7 @@ public final class Packets {
             case MessageTypes.TRANSFERACK -> TransferAck.read(d);
             case MessageTypes.ENTITYDATA -> EntityData.read(d);
             case MessageTypes.HANDSHAKE_RESPONCE -> HandshakeResponse.read(d);
+            case MessageTypes.PING -> Ping.read(d);
             default -> throw new IOException("unknown packet id " + id);
         };
     }

@@ -46,7 +46,8 @@ class PacketRoundTripTest {
                 new PlayerData(A, B, -1, C, 3, "{}", "{}", bytes(32, 5), 5, bytes(5, 6)),
                 new PlayerData(A, B, 7, C, 0, big, big, bytes(32, 7), nbt.length, nbt),
                 new TransferAck(A, 123, MessageTypes.STATUS_OK),
-                new TransferAck(A, 0, (byte) -1)
+                new TransferAck(A, 0, (byte) -1),
+                new Ping()
         );
     }
 
@@ -103,5 +104,10 @@ class PacketRoundTripTest {
         byte[] wire = Packets.encode(new EntityData(A, B, 1, C, "x", bytes(32, 9), 0, new byte[0]));
         ByteBuffer.wrap(wire).putInt(1 + 16 + 16 + 8 + 16 + 3 + 32, badLen);
         assertThrows(IOException.class, () -> Packets.read(in(wire)));
+    }
+
+    @Test
+    void pingIsOneByte() throws IOException {
+        assertArrayEquals(new byte[]{ new Ping().id() }, Packets.encode(new Ping()));
     }
 }
