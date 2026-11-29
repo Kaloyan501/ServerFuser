@@ -47,10 +47,11 @@ public class PlayerTransfer {
                 long txId = ThreadLocalRandom.current().nextLong();
                 Transfers.register(txId).whenComplete((status, t) -> {
                     if (t != null) Constants.LOG.error("player transfer {} gave up: {}", txId, t.toString());
-                    else Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
+                    else {
+                        TransferState.addDeparting(playerUuid);
+                        Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
+                    }
                 });
-
-                TransferState.addDeparting(playerUuid);
                 InterconnectClient.send(Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, getPlayerGameMode(playerUuid).getAsInt(), getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt)));
             } catch (IOException | NoSuchAlgorithmException e) {
                 Constants.LOG.error(e.toString());

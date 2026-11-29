@@ -4,7 +4,8 @@
   "package": "com.kaloyandonev.serverfuser.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "BroadcastChatMessage"
+    "BroadcastChatMessage",
+    "SuppressTransferLeave"
   ],
   "client": [],
   "server": [],
