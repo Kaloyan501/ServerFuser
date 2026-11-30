@@ -26,12 +26,16 @@ import static com.kaloyandonev.serverfuser.MessageTypes.statusName;
 import static com.kaloyandonev.serverfuser.helpers.transfer.TransferHelper.findEntity;
 
 public class EntityTransfer {
-    public static void sendEntity(UUID entityUuid, UUID recieverUuid){
+    public static boolean sendEntity(UUID entityUuid, UUID recieverUuid){
         MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
         // Sender UUID is blank here as the ServerFuser interconnect will replace the UUID with the correct one and vouch for it on forward.
         // Avoids weird network shenanigans.
         UUID senderUuid = new UUID(0, 0);
-        if (s == null) return;
+        if (s == null) return false;
+        if (!InterconnectClient.isConnected()) {
+            Constants.LOG.warn("[ServerFuser] Not transferring {}: interconnect is down", entityUuid);
+            return false;
+        }
 
         try {
             CompoundTag tag = new CompoundTag();
@@ -41,13 +45,13 @@ public class EntityTransfer {
                 entity = level.getEntity(entityUuid);
                 if (entity != null) break;
             }
-            if (entity == null) return;
+            if (entity == null) return false;
 
             entity = entity.getRootVehicle();
             ResourceKey<Level> dim = entity.level().dimension();
             String dimId = dim.location().toString();
             UUID rootUuid = entity.getUUID();
-            if (!entity.save(tag)) return;
+            if (!entity.save(tag)) return false;
 
             NbtUtils.addCurrentDataVersion(tag);
             var nbtOut = new ByteArrayOutputStream();
@@ -79,5 +83,6 @@ public class EntityTransfer {
         } catch(Exception e) {
             Constants.LOG.error(e.toString());
         }
+        return true;
     }
 }

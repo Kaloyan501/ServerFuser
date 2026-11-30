@@ -9,6 +9,7 @@ import com.mojang.brigadier.Command;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.UuidArgument;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -66,7 +67,10 @@ public class ServerFuser {
                                         .executes(ctx -> {
                                             UUID playerUuid = UuidArgument.getUuid(ctx, "playerUuid");
                                             UUID recieverUuid = UuidArgument.getUuid(ctx, "receiverUuid");
-                                            PlayerTransfer.sendSaveFile(playerUuid, recieverUuid);
+                                            if (!PlayerTransfer.sendSaveFile(playerUuid, recieverUuid)) {
+                                                ctx.getSource().sendFailure(Component.literal("Interconnect is down, transfer not started"));
+                                                return 0;
+                                            }
                                             return Command.SINGLE_SUCCESS;
                                         }))))
                         .then(Commands.literal("sendMob")
@@ -75,7 +79,10 @@ public class ServerFuser {
                                         .executes(ctx -> {
                                             UUID entityUuid = EntityArgument.getEntity(ctx, "entity").getUUID();
                                             UUID recieverUuid = UuidArgument.getUuid(ctx, "receiverUuid");
-                                            EntityTransfer.sendEntity(entityUuid, recieverUuid);
+                                            if (!PlayerTransfer.sendSaveFile(entityUuid, recieverUuid)) {
+                                                ctx.getSource().sendFailure(Component.literal("Interconnect is down, transfer not started"));
+                                                return 0;
+                                            }
                                             return Command.SINGLE_SUCCESS;
                                         }))))
         );

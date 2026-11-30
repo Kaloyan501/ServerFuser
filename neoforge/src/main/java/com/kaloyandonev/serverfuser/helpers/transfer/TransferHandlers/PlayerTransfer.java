@@ -35,10 +35,14 @@ public class PlayerTransfer {
     record Frozen(long txId, GameType mode, CompoundTag shoulderL, CompoundTag shoulderR, @Nullable UUID vehicle) {}
     static final Map<UUID, Frozen> FROZEN = new ConcurrentHashMap<>();
 
-    public static void sendSaveFile(UUID playerUuid, UUID recieverUuid) {
+    public static boolean sendSaveFile(UUID playerUuid, UUID recieverUuid) {
         MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
         UUID senderUuid = new UUID(0, 0);   // proxy overwrites with the real sender
-        if (s == null) return;
+        if (!InterconnectClient.isConnected()) {
+            Constants.LOG.warn("[ServerFuser] Not transferring {}: interconnect is down", playerUuid);
+            return false;
+        }
+        if (s == null) return false;
 
         s.execute(() -> {
             ServerPlayer p = s.getPlayerList().getPlayer(playerUuid);
@@ -74,6 +78,8 @@ public class PlayerTransfer {
                 Constants.LOG.error(e.toString());
             }
         });
+
+        return true;
     }
 
     /** Server thread. */
