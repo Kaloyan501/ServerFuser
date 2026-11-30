@@ -70,6 +70,7 @@ public final class InterconnectClient {
      * and the normal disconnect path fails all in-flight transfers.
      */
     public static void send(byte[] message) {
+        if (!connected) return;
         if (outbox.offer(message)) return;
         Constants.LOG.error("[ServerFuser] Outbox full, link stalled; dropping connection");
         Socket s = current;
