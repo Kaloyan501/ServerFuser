@@ -22,6 +22,8 @@ public final class MessageTypes {
     public static final byte STATUS_EXCEPTION = 8;
     public static final byte STATUS_TIMEOUT = 9;
     public static final byte STATUS_BAD_DIMENSION = 10;
+    public static final byte STATUS_UNKNOWN = 11;        // delivered, outcome unknown (the link died): ask with TRANSFER_QUERY
+    public static final byte STATUS_NOT_APPLIED = 12;    // query answer: the target never applied this tx
 
     public static final byte ENTITYDATA = 4;
 
@@ -33,6 +35,7 @@ public final class MessageTypes {
     public static final String HS_MODHASHSET_MISMATCH = "MODHASHSET_MISMATCH";
 
     public static final byte PING = 6;
+    public static final byte TRANSFER_QUERY = 7;
 
     private MessageTypes() {}
 

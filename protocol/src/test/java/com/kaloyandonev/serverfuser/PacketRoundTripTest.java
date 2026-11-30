@@ -47,7 +47,8 @@ class PacketRoundTripTest {
                 new PlayerData(A, B, 7, C, 0, big, big, bytes(32, 7), nbt.length, nbt),
                 new TransferAck(A, 123, MessageTypes.STATUS_OK),
                 new TransferAck(A, 0, (byte) -1),
-                new Ping()
+                new Ping(),
+                new TransferQuery(A, B, 99)
         );
     }
 

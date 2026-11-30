@@ -2,6 +2,7 @@ package com.kaloyandonev.serverFuserVelocity.Interconnect;
 
 import com.kaloyandonev.serverFuserVelocity.PacketHandler.*;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
+import com.kaloyandonev.serverFuserVelocity.TransferRouter;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
@@ -76,6 +77,7 @@ public class TCP {
                     case EntityData e -> EntityHandler.handle(e, conn, body);
                     case PlayerData pd -> PlayerHandler.handle(pd, conn, body);
                     case TransferAck a -> TransferAckHandler.handle(a, conn);
+                    case TransferQuery q -> TransferRouter.forward(conn, q.receiverUUID(), q.txId(), body, null);
                     case Ping ignored -> conn.send(body);
                     default -> {}
                 }
@@ -92,7 +94,7 @@ public class TCP {
                 ServerFuserVelocity.logger.info("Shard {} removed", id);
                 PENDING.forEach((k, v) -> {
                     if (v.target().equals(id) && PENDING.remove(k, v)) {
-                        failToSender(k, MessageTypes.STATUS_TARGET_OFFLINE);
+                        failToSender(k, MessageTypes.STATUS_UNKNOWN);
                     } else if (k.sender().equals(id)) {
                         PENDING.remove(k);
                     }

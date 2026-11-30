@@ -1,11 +1,8 @@
 package com.kaloyandonev.serverfuser.Interconnect;
 
-import com.kaloyandonev.serverfuser.ChatDelivery;
-import com.kaloyandonev.serverfuser.Constants;
-import com.kaloyandonev.serverfuser.MessageTypes;
+import com.kaloyandonev.serverfuser.*;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
-import com.kaloyandonev.serverfuser.Transfers;
 import com.kaloyandonev.serverfuser.config.Config;
 import net.minecraft.SharedConstants;
 import net.minecraft.network.chat.Component;
@@ -133,7 +130,7 @@ public final class InterconnectClient {
                 connected = false;
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
                 outbox.clear(); //Clear inflight. Prevents dupe glithes.
-                Transfers.failAll(MessageTypes.STATUS_TARGET_OFFLINE);
+                Transfers.failAll(MessageTypes.STATUS_UNKNOWN);
 
             }
             if (running && System.nanoTime() - lastLinkUpNs > lossTimeoutNs) {
@@ -193,7 +190,15 @@ public final class InterconnectClient {
                     onFatal.run();
                 }
             }
-            case EntityData e -> AfterTransferHandler.spawnEntity(e.nbt(), e.dimId(), status -> sendAck(e.senderUUID(), e.txID(), status), server.get());
+            case EntityData e -> AfterTransferHandler.spawnEntity(e.nbt(), e.dimId(), status -> {
+                AppliedTx.record(e.senderUUID(), e.txID(), status);   // before the ack: a query can never miss an applied tx
+                sendAck(e.senderUUID(), e.txID(), status);
+                }, server.get());
+            case TransferQuery q -> {
+                MinecraftServer s = server.get();
+                // Server thread: queued after any pending apply of this tx, so the answer is final
+                if (s != null) s.execute(() -> sendAck(q.senderUUID(), q.txId(), AppliedTx.lookup(q.senderUUID(), q.txId())));
+            }
             case TransferAck a -> Transfers.complete(a.txId(), a.status());
             case PlayerData pd -> AfterTransferHandler.spawnPlayer(pd.playerUUID(), pd.nbt(), pd.playerAdvancements(), pd.playerStats(),
                     status -> sendAck(pd.senderUUID(), pd.txID(), status), server.get());

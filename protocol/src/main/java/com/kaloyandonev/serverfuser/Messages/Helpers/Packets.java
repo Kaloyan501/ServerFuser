@@ -53,6 +53,7 @@ public final class Packets {
             case MessageTypes.ENTITYDATA -> EntityData.read(d);
             case MessageTypes.HANDSHAKE_RESPONCE -> HandshakeResponse.read(d);
             case MessageTypes.PING -> Ping.read(d);
+            case MessageTypes.TRANSFER_QUERY -> TransferQuery.read(d);
             default -> throw new IOException("unknown packet id " + id);
         };
     }
