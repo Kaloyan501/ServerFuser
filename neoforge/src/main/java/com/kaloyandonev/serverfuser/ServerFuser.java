@@ -68,7 +68,7 @@ public class ServerFuser {
                                             UUID playerUuid = UuidArgument.getUuid(ctx, "playerUuid");
                                             UUID recieverUuid = UuidArgument.getUuid(ctx, "receiverUuid");
                                             if (!PlayerTransfer.sendSaveFile(playerUuid, recieverUuid)) {
-                                                ctx.getSource().sendFailure(Component.literal("Interconnect is down, transfer not started"));
+                                                ctx.getSource().sendFailure(Component.literal("Transfer not started, see the server log"));
                                                 return 0;
                                             }
                                             return Command.SINGLE_SUCCESS;
@@ -79,8 +79,8 @@ public class ServerFuser {
                                         .executes(ctx -> {
                                             UUID entityUuid = EntityArgument.getEntity(ctx, "entity").getUUID();
                                             UUID recieverUuid = UuidArgument.getUuid(ctx, "receiverUuid");
-                                            if (!PlayerTransfer.sendSaveFile(entityUuid, recieverUuid)) {
-                                                ctx.getSource().sendFailure(Component.literal("Interconnect is down, transfer not started"));
+                                            if (!EntityTransfer.sendEntity(entityUuid, recieverUuid)) {
+                                                ctx.getSource().sendFailure(Component.literal("Transfer not started, see the server log"));
                                                 return 0;
                                             }
                                             return Command.SINGLE_SUCCESS;

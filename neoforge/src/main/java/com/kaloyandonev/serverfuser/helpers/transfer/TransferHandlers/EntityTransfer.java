@@ -82,6 +82,7 @@ public class EntityTransfer {
             InterconnectClient.send(Packets.encode(new EntityData(senderUuid, recieverUuid, txId, rootUuid, dimId, sha, nbt.length, nbt)));
         } catch(Exception e) {
             Constants.LOG.error(e.toString());
+            return false;
         }
         return true;
     }
