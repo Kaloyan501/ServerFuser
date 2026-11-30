@@ -25,6 +25,7 @@ public final class InterconnectClient {
     private final String host;
     private final int port;
     private static final BlockingQueue<byte[]> outbox = new LinkedBlockingQueue<>(1024); // bounded
+    private static volatile Socket current;
     private volatile boolean running = true;
 
     private static final long PING_INTERVAL_NS = TimeUnit.SECONDS.toNanos(5);
@@ -65,10 +66,14 @@ public final class InterconnectClient {
     }
 
     /**
-     * Safe to call from any thread. Returns false if the buffer is full.
+     * Safe to call from any thread. A full outbox means the link is stalled: it is torn down,
+     * and the normal disconnect path fails all in-flight transfers.
      */
     public static void send(byte[] message) {
-        outbox.offer(message);
+        if (outbox.offer(message)) return;
+        Constants.LOG.error("[ServerFuser] Outbox full, link stalled; dropping connection");
+        Socket s = current;
+        if (s != null) try { s.close(); } catch (IOException ignored) { }
     }
 
     private void runLoop(byte[] modHashSet, Supplier<MinecraftServer> server) {
@@ -76,6 +81,7 @@ public final class InterconnectClient {
         while (running) {
             try (Socket socket = new Socket()) {
                 socket.connect(new InetSocketAddress(host, port), 5000);
+                current = socket;
                 socket.setTcpNoDelay(true);
                 socket.setKeepAlive(true);
                 socket.setSoTimeout(15_000);
@@ -122,6 +128,7 @@ public final class InterconnectClient {
                 System.out.println("[ServerFuser #" + id + "] reader ended: " + t);
             }
             finally {
+                current = null;
                 connected = false;
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
                 outbox.clear(); //Clear inflight. Prevents dupe glithes.
@@ -166,6 +173,8 @@ public final class InterconnectClient {
             }
         } catch (Throwable t) {
             System.out.println("[ServerFuser] reader ended: " + t);
+        } finally {
+            try { in.close(); } catch (IOException ignored) { }
         }
     }
 
