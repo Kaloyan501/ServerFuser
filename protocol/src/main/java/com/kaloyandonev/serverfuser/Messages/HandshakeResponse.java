@@ -14,7 +14,7 @@ public record HandshakeResponse(String status) implements Packet {
     public HandshakeResponse {
 
     }
-    public byte id() { return MessageTypes.HANDSHAKE_RESPONCE; }
+    public byte id() { return MessageTypes.HANDSHAKE_RESPONSE; }
     public void write(DataOutputStream o) throws IOException {
         o.writeUTF(status);
     }

@@ -7,6 +7,7 @@ import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.Messages.PlayerData;
 import com.kaloyandonev.serverfuser.Transfers;
+import com.kaloyandonev.serverfuser.helpers.transfer.TxResolver;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -44,11 +45,10 @@ public class PlayerTransfer {
         }
         if (s == null) return false;
 
-        s.execute(() -> {
-            ServerPlayer p = s.getPlayerList().getPlayer(playerUuid);
-            if (p == null) return;
-            if (FROZEN.containsKey(playerUuid)) { Constants.LOG.warn("{} is already being transferred", playerUuid); return; }
-            try {
+        ServerPlayer p = s.getPlayerList().getPlayer(playerUuid);   // callers are on the server thread
+        if (p == null) return false;
+        if (FROZEN.containsKey(playerUuid)) { Constants.LOG.warn("{} is already being transferred", playerUuid); return false; }
+        try {
                 // 1. Snapshot: real game mode, vehicle and shoulders are all captured here
                 GameType mode = p.gameMode.getGameModeForPlayer();
                 CompoundTag tag = p.saveWithoutId(new CompoundTag());
@@ -74,11 +74,10 @@ public class PlayerTransfer {
                 Transfers.register(txId).whenComplete((status, t) ->
                         s.execute(() -> onResult(s, playerUuid, txId, t == null ? status : MessageTypes.STATUS_TIMEOUT)));
                 InterconnectClient.send(packet);
-            } catch (IOException | NoSuchAlgorithmException e) {
-                Constants.LOG.error(e.toString());
+        } catch (IOException | NoSuchAlgorithmException e) {
+            Constants.LOG.error(e.toString());
+            return false;
             }
-        });
-
         return true;
     }
 
@@ -88,17 +87,19 @@ public class PlayerTransfer {
         Frozen f = FROZEN.get(playerUuid);
         if (f == null || f.txId() != txId) return;
 
-        if (status == MessageTypes.STATUS_OK) {
+        boolean ok = status == MessageTypes.STATUS_OK;
+        if (ok || TxResolver.ambiguous(status)) {
+            // OK: the proxy is switching them now. Ambiguous: the ack may have been lost on the way back,
+            // but the proxy may still have switched them, so stay frozen and let the safety net decide.
             TransferState.addDeparting(playerUuid);
-            if (f.vehicle() != null) {                         // it travelled in RootVehicle
+            if (ok && f.vehicle() != null) {
                 Entity v = findEntity(s, f.vehicle());
                 if (v != null && v.getPassengers().isEmpty()) v.discard();
             }
-            // Safety net: the proxy's switch should remove the player from this shard within seconds.
             CompletableFuture.delayedExecutor(10, TimeUnit.SECONDS).execute(() -> s.execute(() -> {
                 Frozen still = FROZEN.get(playerUuid);
                 if (still != null && still.txId() == txId) {
-                    Constants.LOG.warn("transfer {} acked OK but {} never left, unfreezing", txId, playerUuid);
+                    Constants.LOG.warn("transfer {} ({}) but {} never left, unfreezing", txId, MessageTypes.statusName(status), playerUuid);
                     unfreeze(s, playerUuid, still, false);
                 }
             }));

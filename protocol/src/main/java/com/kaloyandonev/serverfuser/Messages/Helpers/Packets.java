@@ -49,9 +49,9 @@ public final class Packets {
             case MessageTypes.HANDSHAKE -> Handshake.read(d);
             case MessageTypes.CHAT -> Chat.read(d);
             case MessageTypes.PLAYERDATA -> PlayerData.read(d);
-            case MessageTypes.TRANSFERACK -> TransferAck.read(d);
+            case MessageTypes.TRANSFER_ACK -> TransferAck.read(d);
             case MessageTypes.ENTITYDATA -> EntityData.read(d);
-            case MessageTypes.HANDSHAKE_RESPONCE -> HandshakeResponse.read(d);
+            case MessageTypes.HANDSHAKE_RESPONSE -> HandshakeResponse.read(d);
             case MessageTypes.PING -> Ping.read(d);
             case MessageTypes.TRANSFER_QUERY -> TransferQuery.read(d);
             default -> throw new IOException("unknown packet id " + id);

@@ -8,7 +8,7 @@ public final class MessageTypes {
     public static final byte CHAT = 1;
     public static final byte PLAYERDATA = 2;
     //[uuid][long txId][byte status]
-    public static final byte TRANSFERACK = 3;
+    public static final byte TRANSFER_ACK = 3;
 
     //PLAYERDATAACK statuses
     public static final byte STATUS_OK = 0;
@@ -28,7 +28,7 @@ public final class MessageTypes {
     public static final byte ENTITYDATA = 4;
 
     //[UTF-8 status]
-    public static final byte HANDSHAKE_RESPONCE = 5;
+    public static final byte HANDSHAKE_RESPONSE = 5;
     public static final String HS_OK = "OK";
     public static final String HS_PROTOCOLVER_MISMATCH = "PROTOCOLVER_MISMATCH";
     public static final String HS_DATAVER_MISMATCH = "DATAVER_MISMATCH";

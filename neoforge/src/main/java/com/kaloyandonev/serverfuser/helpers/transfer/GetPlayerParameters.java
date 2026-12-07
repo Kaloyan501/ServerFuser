@@ -12,20 +12,6 @@ import java.util.OptionalInt;
 import java.util.UUID;
 
 public class GetPlayerParameters {
-    public static OptionalInt getPlayerGameMode(UUID playerUUID) {
-        MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
-
-        if (server == null) return OptionalInt.empty();
-
-        ServerPlayer player = server.getPlayerList().getPlayer(playerUUID);
-
-        if (player == null) return OptionalInt.empty();
-
-        return OptionalInt.of(
-                player.gameMode.getGameModeForPlayer().getId()
-        );
-    }
-
     /** Server thread only. Flushes vanilla's advancements/uuid.json and returns it verbatim (incl. DataVersion). */
     public static String getPlayerAdvancements(ServerPlayer player) throws IOException {
         player.getAdvancements().save();

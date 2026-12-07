@@ -21,7 +21,7 @@ public record TransferAck(UUID senderUUID, long txId, byte status) implements Pa
 
     }
 
-    public byte id() { return MessageTypes.TRANSFERACK; }
+    public byte id() { return MessageTypes.TRANSFER_ACK; }
 
     public void write(DataOutputStream o) throws IOException {
         Wire.writeUuid(o, senderUUID);

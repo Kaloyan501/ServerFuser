@@ -26,7 +26,7 @@ public class AfterTransferHandler {
     public static void spawnEntity(byte[] nbt, String dimId, Consumer<Byte> ack, MinecraftServer s) {
         //MinecraftServer s = ServerLifecycleHooks.getCurrentServer();
         if (s == null) {
-            ack.accept(MessageTypes.STATUS_INVALID_PLAYER);
+            ack.accept(MessageTypes.STATUS_NO_SERVER);
             return;
         }   // pick/add a fitting status
 
@@ -53,7 +53,7 @@ public class AfterTransferHandler {
 
     public static void spawnPlayer(UUID playerUuid, byte[] nbt, String advancements, String stats, Consumer<Byte> ack, MinecraftServer s) {
         if (s == null) {
-            ack.accept(MessageTypes.STATUS_INVALID_PLAYER);
+            ack.accept(MessageTypes.STATUS_NO_SERVER);
             return;
         }
 
