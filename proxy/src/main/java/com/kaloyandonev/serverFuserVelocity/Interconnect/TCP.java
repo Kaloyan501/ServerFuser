@@ -3,6 +3,7 @@ package com.kaloyandonev.serverFuserVelocity.Interconnect;
 import com.kaloyandonev.serverFuserVelocity.PacketHandler.*;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
 import com.kaloyandonev.serverFuserVelocity.TransferRouter;
+import com.kaloyandonev.serverfuser.Frames;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
@@ -59,10 +60,7 @@ public class TCP {
             socket.setTcpNoDelay(true);
             System.out.println("Client connected: " + socket.getRemoteSocketAddress());
             while (true) {
-                int len = input.readInt();
-                if (len < 1 || len > 1_048_576) throw new IOException("bad frame length " + len);
-                byte[] body = new byte[len];
-                input.readFully(body);
+                byte[] body = Frames.read(input);
 
                 var d = new DataInputStream(new ByteArrayInputStream(body));
                 Packet p = Packets.read(d);

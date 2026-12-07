@@ -52,6 +52,8 @@ public final class MessageTypes {
             case STATUS_EXCEPTION        -> "EXCEPTION";
             case STATUS_TIMEOUT          -> "TIMEOUT";
             case STATUS_BAD_DIMENSION    -> "BAD_DIMENSION";
+            case STATUS_UNKNOWN          -> "OUTCOME_UNKNOWN";
+            case STATUS_NOT_APPLIED      -> "NOT_APPLIED";
             default                      -> "UNKNOWN(" + s + ")";
         };
     }

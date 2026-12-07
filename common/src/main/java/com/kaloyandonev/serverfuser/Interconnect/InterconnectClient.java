@@ -91,9 +91,7 @@ public final class InterconnectClient {
 
                 byte[] hs = Packets.encode(new Handshake(shardId, MessageTypes.PROTOCOL_VER, SharedConstants.getCurrentVersion().getDataVersion().getVersion(), modHashSet));
 
-                out.writeInt(hs.length);
-                out.write(hs);
-                out.flush();
+                Frames.write(out, hs);
 
                 // Reader runs on its own thread so writes don't block on reads
                 Thread reader = new Thread(() -> readLoop(in, server), "ServerFuser-Interconnect-Reader");
@@ -103,18 +101,13 @@ public final class InterconnectClient {
                 while (running && reader.isAlive()) {
 
                     if (System.nanoTime() - lastPing >= PING_INTERVAL_NS) {
-                        byte[] ping = Packets.encode(new Ping());
-                        out.writeInt(ping.length);
-                        out.write(ping);
-                        out.flush();
+                        Frames.write(out, Packets.encode(new Ping()));
                         lastPing = System.nanoTime();
                     }
 
                     byte[] msg = outbox.poll(1, TimeUnit.SECONDS);
                     if (msg == null) continue;
-                    out.writeInt(msg.length);
-                    out.write(msg);
-                    out.flush();
+                    Frames.write(out, msg);
                 }
                 System.out.println("[ServerFuser #" + id + "]  write loop exited: running=" + running
                         + " readerAlive=" + reader.isAlive());
@@ -149,24 +142,10 @@ public final class InterconnectClient {
         }
     }
 
-    private static void sendAck(UUID sender, long txId, byte status) {
-        try {
-            send(Packets.encode(new TransferAck(sender, txId, status)));
-        } catch (IOException ex) {
-            Constants.LOG.error(ex.toString());
-        }
-    }
-
     private void readLoop(DataInputStream in, Supplier<MinecraftServer> server) {
         try {
             while (running) {
-                int len = in.readInt();
-                if (len < 1 || len > 1_048_576) throw new IOException("bad frame length " + len);
-                byte[] body = new byte[len];
-                in.readFully(body);
-
-                var d = new DataInputStream(new ByteArrayInputStream(body));
-                Packet p = Packets.read(d);
+                Packet p = Packets.read(new DataInputStream(new ByteArrayInputStream(Frames.read(in))));
                 onReadPacket(p, server);
             }
         } catch (Throwable t) {
@@ -178,39 +157,19 @@ public final class InterconnectClient {
 
     private void onReadPacket(Packet p, Supplier<MinecraftServer> server) {
         if (connected) lastLinkUpNs = System.nanoTime();
-        switch (p) {
-            case HandshakeResponse r -> {
-                if (r.status().equals(MessageTypes.HS_OK)) {
-                    lastLinkUpNs = System.nanoTime();
-                    connected = true;
-                    Constants.LOG.info("[ServerFuser] Handshake accepted");
-                } else {
-                    Constants.LOG.error("[ServerFuser] Rejected by proxy: {}", r.status());
-                    running = false;       // stop retrying; the config has to be fixed
-                    onFatal.run();
-                }
-            }
-            case EntityData e -> AfterTransferHandler.spawnEntity(e.nbt(), e.dimId(), status -> {
-                AppliedTx.record(e.senderUUID(), e.txID(), status);   // before the ack: a query can never miss an applied tx
-                sendAck(e.senderUUID(), e.txID(), status);
-                }, server.get());
-            case TransferQuery q -> {
-                MinecraftServer s = server.get();
-                // Server thread: queued after any pending apply of this tx, so the answer is final
-                if (s != null) s.execute(() -> sendAck(q.senderUUID(), q.txId(), AppliedTx.lookup(q.senderUUID(), q.txId())));
-            }
-            case TransferAck a -> Transfers.complete(a.txId(), a.status());
-            case PlayerData pd -> AfterTransferHandler.spawnPlayer(pd.playerUUID(), pd.nbt(), pd.playerAdvancements(), pd.playerStats(),
-                    status -> sendAck(pd.senderUUID(), pd.txID(), status), server.get());
-            case Chat c -> {
-                MinecraftServer s = server.get();
-                if (s != null) s.execute(() -> {
-                    Component msg = Component.Serializer.fromJson(c.chatComponentJSON(), s.registryAccess());
-                    if (msg != null) ChatDelivery.deliver(s, msg);
-                });
-            }
-            case Ping ignored -> { }
-            default -> System.out.println("[ServerFuser] unexpected packet " + p);
+        if (p instanceof HandshakeResponse r) onHandshakeResponse(r);
+        else PacketDispatcher.dispatch(p, server);
+    }
+
+    private void onHandshakeResponse(HandshakeResponse r) {
+        if (r.status().equals(MessageTypes.HS_OK)) {
+            lastLinkUpNs = System.nanoTime();
+            connected = true;
+            Constants.LOG.info("[ServerFuser] Handshake accepted");
+        } else {
+            Constants.LOG.error("[ServerFuser] Rejected by proxy: {}", r.status());
+            running = false;       // stop retrying; the config has to be fixed
+            onFatal.run();
         }
     }
 }

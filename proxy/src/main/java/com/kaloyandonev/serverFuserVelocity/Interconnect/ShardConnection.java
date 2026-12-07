@@ -1,5 +1,7 @@
 package com.kaloyandonev.serverFuserVelocity.Interconnect;
 
+import com.kaloyandonev.serverfuser.Frames;
+
 import java.io.BufferedOutputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -29,9 +31,7 @@ public final class ShardConnection {
 
     /** Frames and sends one packet body. Safe to call from any thread. */
     public synchronized void send(byte[] body) throws IOException {
-        out.writeInt(body.length);
-        out.write(body);
-        out.flush();
+        Frames.write(out, body);
     }
 
     public void close() {

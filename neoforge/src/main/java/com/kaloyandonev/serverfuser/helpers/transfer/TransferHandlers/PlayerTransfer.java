@@ -33,7 +33,9 @@ import static com.kaloyandonev.serverfuser.helpers.transfer.GetPlayerParameters.
 import static com.kaloyandonev.serverfuser.helpers.transfer.TransferHelper.findEntity;
 
 public class PlayerTransfer {
-    record Frozen(long txId, GameType mode, CompoundTag shoulderL, CompoundTag shoulderR, @Nullable UUID vehicle) {}
+    record Frozen(long txId, GameType mode, CompoundTag shoulderL, CompoundTag shoulderR, @Nullable UUID vehicle) {
+    }
+
     static final Map<UUID, Frozen> FROZEN = new ConcurrentHashMap<>();
 
     public static boolean sendSaveFile(UUID playerUuid, UUID recieverUuid) {
@@ -44,44 +46,50 @@ public class PlayerTransfer {
             return false;
         }
         if (s == null) return false;
+        if (!s.isSameThread()) throw new IllegalStateException("sendSaveFile must run on the server thread");
 
         ServerPlayer p = s.getPlayerList().getPlayer(playerUuid);   // callers are on the server thread
         if (p == null) return false;
-        if (FROZEN.containsKey(playerUuid)) { Constants.LOG.warn("{} is already being transferred", playerUuid); return false; }
+        if (FROZEN.containsKey(playerUuid)) {
+            Constants.LOG.warn("{} is already being transferred", playerUuid);
+            return false;
+        }
         try {
-                // 1. Snapshot: real game mode, vehicle and shoulders are all captured here
-                GameType mode = p.gameMode.getGameModeForPlayer();
-                CompoundTag tag = p.saveWithoutId(new CompoundTag());
-                NbtUtils.addCurrentDataVersion(tag);
-                var nbtOut = new ByteArrayOutputStream();
-                NbtIo.writeCompressed(tag, nbtOut);
-                byte[] nbt = nbtOut.toByteArray();
-                byte[] sha = MessageDigest.getInstance("SHA-256").digest(nbt);
-                long txId = ThreadLocalRandom.current().nextLong();
-                byte[] packet = Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, mode.getId(),
-                        getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt));
+            // 1. Snapshot: real game mode, vehicle and shoulders are all captured here
+            GameType mode = p.gameMode.getGameModeForPlayer();
+            CompoundTag tag = p.saveWithoutId(new CompoundTag());
+            NbtUtils.addCurrentDataVersion(tag);
+            var nbtOut = new ByteArrayOutputStream();
+            NbtIo.writeCompressed(tag, nbtOut);
+            byte[] nbt = nbtOut.toByteArray();
+            byte[] sha = MessageDigest.getInstance("SHA-256").digest(nbt);
+            long txId = ThreadLocalRandom.current().nextLong();
+            byte[] packet = Packets.encode(new PlayerData(senderUuid, recieverUuid, txId, playerUuid, mode.getId(),
+                    getPlayerAdvancements(p), getPlayerStats(p), sha, nbt.length, nbt));
 
-                // 2. Freeze, only after everything that can throw
-                Entity root = p.getRootVehicle();
-                UUID vehicle = (root != p && root.hasExactlyOnePlayerPassenger()) ? root.getUUID() : null;
-                CompoundTag l = p.getShoulderEntityLeft().copy(), r = p.getShoulderEntityRight().copy();
-                p.setShoulderEntityLeft(new CompoundTag());     // clear without spawning the parrots
-                p.setShoulderEntityRight(new CompoundTag());
-                p.setGameMode(GameType.SPECTATOR);              // dismounts; vehicle handled on OK
-                FROZEN.put(playerUuid, new Frozen(txId, mode, l, r, vehicle));
+            // 2. Freeze, only after everything that can throw
+            Entity root = p.getRootVehicle();
+            UUID vehicle = (root != p && root.hasExactlyOnePlayerPassenger()) ? root.getUUID() : null;
+            CompoundTag l = p.getShoulderEntityLeft().copy(), r = p.getShoulderEntityRight().copy();
+            p.setShoulderEntityLeft(new CompoundTag());     // clear without spawning the parrots
+            p.setShoulderEntityRight(new CompoundTag());
+            p.setGameMode(GameType.SPECTATOR);              // dismounts; vehicle handled on OK
+            FROZEN.put(playerUuid, new Frozen(txId, mode, l, r, vehicle));
 
-                // 3. Register and send
-                Transfers.register(txId).whenComplete((status, t) ->
-                        s.execute(() -> onResult(s, playerUuid, txId, t == null ? status : MessageTypes.STATUS_TIMEOUT)));
-                InterconnectClient.send(packet);
+            // 3. Register and send
+            Transfers.register(txId).whenComplete((status, t) ->
+                    s.execute(() -> onResult(s, playerUuid, txId, t == null ? status : MessageTypes.STATUS_TIMEOUT)));
+            InterconnectClient.send(packet);
         } catch (IOException | NoSuchAlgorithmException e) {
             Constants.LOG.error(e.toString());
             return false;
-            }
+        }
         return true;
     }
 
-    /** Server thread. */
+    /**
+     * Server thread.
+     */
     private static void onResult(MinecraftServer s, UUID playerUuid, long txId, byte status) {
         Constants.LOG.info("player transfer {} -> {}", txId, MessageTypes.statusName(status));
         Frozen f = FROZEN.get(playerUuid);
@@ -108,7 +116,9 @@ public class PlayerTransfer {
         }
     }
 
-    /** Server thread. */
+    /**
+     * Server thread.
+     */
     private static void unfreeze(MinecraftServer s, UUID playerUuid, Frozen f, boolean remount) {
         FROZEN.remove(playerUuid, f);
         ServerPlayer p = s.getPlayerList().getPlayer(playerUuid);
@@ -122,5 +132,7 @@ public class PlayerTransfer {
         }
     }
 
-    public static void onLogout(UUID playerUuid) { FROZEN.remove(playerUuid); }
+    public static void onLogout(UUID playerUuid) {
+        FROZEN.remove(playerUuid);
+    }
 }
