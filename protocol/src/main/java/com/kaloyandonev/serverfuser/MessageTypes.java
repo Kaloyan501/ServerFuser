@@ -37,6 +37,9 @@ public final class MessageTypes {
     public static final byte PING = 6;
     public static final byte TRANSFER_QUERY = 7;
 
+    public static final byte TIME = 8;
+    public static final byte WEATHER = 9;
+
     private MessageTypes() {}
 
     public static String statusName(byte s) {

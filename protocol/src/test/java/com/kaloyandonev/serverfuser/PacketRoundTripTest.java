@@ -48,7 +48,9 @@ class PacketRoundTripTest {
                 new TransferAck(A, 123, MessageTypes.STATUS_OK),
                 new TransferAck(A, 0, (byte) -1),
                 new Ping(),
-                new TransferQuery(A, B, 99)
+                new TransferQuery(A, B, 99),
+                new Time(11111111),
+                new Weather(false, false, 50, 200, 300)
         );
     }
 

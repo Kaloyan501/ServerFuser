@@ -37,6 +37,12 @@ final class PacketDispatcher {
             }
             case Ping ignored -> { }                      // liveness is handled by the read itself
             case HandshakeResponse ignored -> { }         // handled by InterconnectClient
+            case Time t -> {
+                //TODO: THIS SHOULD NOT BE A NO-OP!!!
+            }
+            case Weather w -> {
+                //TODO: THIS SHOULD NOT BE A NO-OP!!!
+            }
             case Handshake h -> Constants.LOG.warn("[ServerFuser] unexpected Handshake from proxy");
         }
     }
