@@ -1,6 +1,5 @@
 package com.kaloyandonev.serverFuserVelocity.PacketHandler;
 
-import com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants;
 import com.kaloyandonev.serverFuserVelocity.Interconnect.ShardConnection;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
 import com.kaloyandonev.serverfuser.MessageTypes;

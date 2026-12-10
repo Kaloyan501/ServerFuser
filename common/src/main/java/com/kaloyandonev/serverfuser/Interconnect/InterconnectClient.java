@@ -5,7 +5,6 @@ import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import com.kaloyandonev.serverfuser.config.Config;
 import net.minecraft.SharedConstants;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 
 import java.io.*;

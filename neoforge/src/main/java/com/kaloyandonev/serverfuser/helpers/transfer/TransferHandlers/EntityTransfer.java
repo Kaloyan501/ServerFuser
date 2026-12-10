@@ -2,10 +2,8 @@ package com.kaloyandonev.serverfuser.helpers.transfer.TransferHandlers;
 
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
-import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.EntityData;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
-import com.kaloyandonev.serverfuser.Messages.TransferQuery;
 import com.kaloyandonev.serverfuser.Transfers;
 import com.kaloyandonev.serverfuser.helpers.transfer.TxResolver;
 import net.minecraft.nbt.CompoundTag;
