@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.UUID;
 
@@ -35,7 +36,7 @@ public class ServerFuser {
     public static volatile InterconnectClient interconnectClient;
 
 
-    public ServerFuser(IEventBus modEventBus, ModContainer modContainer) {
+    public ServerFuser(@NotNull IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, ConfigNeo.SPEC);
         modEventBus.addListener(this::onCommonSetup);
     }

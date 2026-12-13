@@ -21,6 +21,7 @@ public class HandshakeHandler {
         boolean protoFlag;
         boolean dataVerFlag;
         boolean modHashSetFlag;
+        boolean authority = h.shardUUID().equals(ServerFuserVelocity.authorityShard);
         synchronized (InterconnectRuntimeConstants.class) {
             if (!InterconnectRuntimeConstants.baselineSet) {
 
@@ -59,7 +60,8 @@ public class HandshakeHandler {
         ShardConnection conn = new ShardConnection(h.shardUUID(), socket, h.dataVer(), h.modHashSet());
         ShardConnection old = CONNECTIONS.put(h.shardUUID(), conn);
         if (old != null) old.close();
-        conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK)));
+
+        conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK, authority)));
         ServerFuserVelocity.logger.info("Handshake from shard {} with protocolVer {} and dataVer {} and modHashSet {}", h.shardUUID(), h.protocolVer(), h.dataVer(), HexFormat.of().formatHex(h.modHashSet()));
         return conn;
     }
@@ -68,7 +70,7 @@ public class HandshakeHandler {
         ServerFuserVelocity.logger.info(status);
         try {
             ShardConnection c = new ShardConnection(shardId, socket, 0, new byte[0]);
-            c.send(Packets.encode(new HandshakeResponse(status)));
+            c.send(Packets.encode(new HandshakeResponse(status, false)));
         }
         catch (IOException ignored) { }
     }

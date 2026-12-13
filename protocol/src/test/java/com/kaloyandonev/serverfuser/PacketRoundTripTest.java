@@ -37,8 +37,8 @@ class PacketRoundTripTest {
         String big = bigJson();
         return Stream.of(
                 new Handshake(A, MessageTypes.PROTOCOL_VER, 3955, bytes(32, 1)),
-                new HandshakeResponse(MessageTypes.HS_OK),
-                new HandshakeResponse(""),
+                new HandshakeResponse(MessageTypes.HS_OK, true),
+                new HandshakeResponse("", false),
                 new Chat(A, "Kaloyan", "minecraft:chat", "{\"text\":\"здравей ✓ 𝄞\"}"),   // Cyrillic + surrogate pair
                 new Chat(new UUID(0, 0), "Server", "serverfuser:system", ""),
                 new EntityData(A, B, Long.MIN_VALUE, C, "minecraft:the_nether", bytes(32, 2), 0, new byte[0]),
@@ -49,7 +49,7 @@ class PacketRoundTripTest {
                 new TransferAck(A, 0, (byte) -1),
                 new Ping(),
                 new TransferQuery(A, B, 99),
-                new Time(11111111),
+                new Time(11111111, 2300),
                 new Weather(false, false, 50, 200, 300)
         );
     }

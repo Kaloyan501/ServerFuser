@@ -13,6 +13,7 @@ import com.velocitypowered.api.plugin.Plugin;
 import com.velocitypowered.api.plugin.annotation.DataDirectory;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.spongepowered.configurate.ConfigurationNode;
 
@@ -31,6 +32,8 @@ public class ServerFuserVelocity {
 
     private static volatile long interconnectStartedAtNanos;
     private static volatile Thread interconnectThread;
+
+    public static @Nullable UUID authorityShard;
 
     @Inject
     public ServerFuserVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataDir) {
@@ -70,6 +73,13 @@ public class ServerFuserVelocity {
                 .plugin(this)
                 .build();
         commandManager.register(commandMeta, commandToRegister);
+
+        String s = config.node("serverfuser-proxy", "authorityShard").getString();
+        if (s != null && s.isBlank()) {
+            try {authorityShard = UUID.fromString(s.trim());}
+            catch (IllegalArgumentException e) { logger.warn("authorityShard is not a valid UUID: {}", s);}
+        }
+
     }
     public static Optional<RegisteredServer> serverFor(UUID shardId) {
         String name = config.node("serverfuser-proxy", "shards", shardId.toString()).getString();

@@ -5,6 +5,7 @@ import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.ServerLevelData;
 
 import java.io.IOException;
 import java.util.UUID;
@@ -38,10 +39,25 @@ final class PacketDispatcher {
             case Ping ignored -> { }                      // liveness is handled by the read itself
             case HandshakeResponse ignored -> { }         // handled by InterconnectClient
             case Time t -> {
-                //TODO: THIS SHOULD NOT BE A NO-OP!!!
+                MinecraftServer s = server.get();
+
+                if (s != null){
+                    ServerLevelData d = (ServerLevelData) s.overworld().getLevelData();
+                    d.setGameTime(t.gameTime());
+                    d.setDayTime(t.dayTime());
+                }
             }
             case Weather w -> {
-                //TODO: THIS SHOULD NOT BE A NO-OP!!!
+                MinecraftServer s = server.get();
+
+                if (s != null) {
+                    ServerLevelData d = (ServerLevelData) s.overworld().getLevelData();
+                    d.setRaining(w.raining());
+                    d.setThundering(w.thundering());
+                    d.setRainTime(w.rainTime());
+                    d.setThunderTime(w.thunderTime());
+                    d.setClearWeatherTime(w.clearWeatherTime());
+                }
             }
             case Handshake h -> Constants.LOG.warn("[ServerFuser] unexpected Handshake from proxy");
         }
