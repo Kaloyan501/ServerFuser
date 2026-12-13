@@ -77,6 +77,8 @@ public class TCP {
                     case TransferAck a -> TransferAckHandler.handle(a, conn);
                     case TransferQuery q -> TransferRouter.forward(conn, q.receiverUUID(), q.txId(), body, null);
                     case Ping ignored -> conn.send(body);
+                    case Time t -> SyncRelay.handle(conn, body);
+                    case Weather w -> SyncRelay.handle(conn, body);
                     default -> {}
                 }
             }

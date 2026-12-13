@@ -62,6 +62,7 @@ public class HandshakeHandler {
         if (old != null) old.close();
 
         conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK, authority)));
+        SyncRelay.sendCached(conn);
         ServerFuserVelocity.logger.info("Handshake from shard {} with protocolVer {} and dataVer {} and modHashSet {}", h.shardUUID(), h.protocolVer(), h.dataVer(), HexFormat.of().formatHex(h.modHashSet()));
         return conn;
     }

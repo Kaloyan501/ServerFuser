@@ -123,6 +123,7 @@ public final class InterconnectClient {
             finally {
                 current = null;
                 connected = false;
+                authority = false;
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
                 outbox.clear(); //Clear inflight. Prevents dupe glithes.
                 Transfers.failAll(MessageTypes.STATUS_UNKNOWN);
@@ -168,9 +169,7 @@ public final class InterconnectClient {
             lastLinkUpNs = System.nanoTime();
             connected = true;
             Constants.LOG.info("[ServerFuser] Handshake accepted");
-            if (r.authority() == true) {
-                authority = true;
-            }
+            authority = r.authority();
         } else {
             Constants.LOG.error("[ServerFuser] Rejected by proxy: {}", r.status());
             running = false;       // stop retrying; the config has to be fixed

@@ -75,7 +75,7 @@ public class ServerFuserVelocity {
         commandManager.register(commandMeta, commandToRegister);
 
         String s = config.node("serverfuser-proxy", "authorityShard").getString();
-        if (s != null && s.isBlank()) {
+        if (s != null && !s.isBlank()) {
             try {authorityShard = UUID.fromString(s.trim());}
             catch (IllegalArgumentException e) { logger.warn("authorityShard is not a valid UUID: {}", s);}
         }

@@ -1,4 +1,4 @@
-package com.kaloyandonev.serverfuser.helpers.transfer.sync;
+package com.kaloyandonev.serverfuser.helpers.sync;
 
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;

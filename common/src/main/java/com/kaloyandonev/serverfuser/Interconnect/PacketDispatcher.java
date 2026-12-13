@@ -41,23 +41,23 @@ final class PacketDispatcher {
             case Time t -> {
                 MinecraftServer s = server.get();
 
-                if (s != null){
+                if (s != null) s.execute(() -> {
                     ServerLevelData d = (ServerLevelData) s.overworld().getLevelData();
                     d.setGameTime(t.gameTime());
                     d.setDayTime(t.dayTime());
-                }
+                });
             }
             case Weather w -> {
                 MinecraftServer s = server.get();
 
-                if (s != null) {
+                if (s != null) s.execute(() -> {
                     ServerLevelData d = (ServerLevelData) s.overworld().getLevelData();
                     d.setRaining(w.raining());
                     d.setThundering(w.thundering());
                     d.setRainTime(w.rainTime());
                     d.setThunderTime(w.thunderTime());
                     d.setClearWeatherTime(w.clearWeatherTime());
-                }
+                });
             }
             case Handshake h -> Constants.LOG.warn("[ServerFuser] unexpected Handshake from proxy");
         }

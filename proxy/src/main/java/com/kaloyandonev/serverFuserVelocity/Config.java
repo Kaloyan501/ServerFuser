@@ -39,8 +39,8 @@ public class Config {
         }
 
         CommentedConfigurationNode authorityShard = config.node("serverfuser-proxy", "authorityShard");
-        if (shards.virtual()) {
-            shards.comment("""
+        if (authorityShard.virtual()) {
+            authorityShard.comment("""
                     Shard UUID of the authoritative shard, by which all other shards sync time,
                     weather, gamerules (if sync is enabled), sleeping and others.
                     
