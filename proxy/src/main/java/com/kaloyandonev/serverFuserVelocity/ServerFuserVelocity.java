@@ -49,6 +49,13 @@ public class ServerFuserVelocity {
         }catch (IOException e) {
             ServerFuserVelocity.logger.error(e.toString());
         }
+
+        String s = config.node("serverfuser-proxy", "authorityShard").getString();
+        if (s != null && !s.isBlank()) {
+            try {authorityShard = UUID.fromString(s.trim());}
+            catch (IllegalArgumentException e) { logger.warn("authorityShard is not a valid UUID: {}", s);}
+        }
+
         Thread t = new Thread(() -> {
             interconnectStartedAtNanos = System.nanoTime();
 
@@ -73,13 +80,6 @@ public class ServerFuserVelocity {
                 .plugin(this)
                 .build();
         commandManager.register(commandMeta, commandToRegister);
-
-        String s = config.node("serverfuser-proxy", "authorityShard").getString();
-        if (s != null && !s.isBlank()) {
-            try {authorityShard = UUID.fromString(s.trim());}
-            catch (IllegalArgumentException e) { logger.warn("authorityShard is not a valid UUID: {}", s);}
-        }
-
     }
     public static Optional<RegisteredServer> serverFor(UUID shardId) {
         String name = config.node("serverfuser-proxy", "shards", shardId.toString()).getString();
