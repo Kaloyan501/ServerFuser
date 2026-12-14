@@ -14,7 +14,8 @@ public sealed interface Packet permits
         Ping,
         TransferQuery,
         Time,
-        Weather
+        Weather,
+        GameRules
     {
     byte id();
     void write(DataOutputStream o) throws IOException;

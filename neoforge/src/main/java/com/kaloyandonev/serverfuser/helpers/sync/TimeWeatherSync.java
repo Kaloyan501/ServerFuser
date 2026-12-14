@@ -2,8 +2,6 @@ package com.kaloyandonev.serverfuser.helpers.sync;
 
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
-import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
-import com.kaloyandonev.serverfuser.Messages.Packet;
 import com.kaloyandonev.serverfuser.Messages.Time;
 import com.kaloyandonev.serverfuser.Messages.Weather;
 import net.minecraft.server.level.ServerLevel;
@@ -13,7 +11,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
-import java.io.IOException;
+import static com.kaloyandonev.serverfuser.helpers.sync.SyncSend.send;
 
 @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.DEDICATED_SERVER)
 public final class TimeWeatherSync {
@@ -48,10 +46,5 @@ public final class TimeWeatherSync {
         lastThundering = data.isThundering();
         haveLast = true;
         ticks++;
-    }
-
-    private static void send(Packet p) {
-        try { InterconnectClient.send(Packets.encode(p)); }
-        catch (IOException ex) { Constants.LOG.error("[sync] encode failed: {}", ex.toString()); }
     }
 }

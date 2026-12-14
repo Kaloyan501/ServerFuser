@@ -11,6 +11,9 @@ import java.io.IOException;
 import java.util.UUID;
 import java.util.function.Supplier;
 
+import static com.kaloyandonev.serverfuser.helpers.sync.GameRuleIO.readServerGamerules;
+import static com.kaloyandonev.serverfuser.helpers.sync.GameRuleIO.writeServerGamerules;
+
 /** What to do with each packet the shard receives. Stateless; the connection lifecycle stays in InterconnectClient. */
 final class PacketDispatcher {
     private PacketDispatcher() {}
@@ -60,6 +63,10 @@ final class PacketDispatcher {
                 });
             }
             case Handshake h -> Constants.LOG.warn("[ServerFuser] unexpected Handshake from proxy");
+            case GameRules g -> {
+                if (g.gameRules().equals(readServerGamerules(server.get()))) return;
+                writeServerGamerules(server.get(), g.gameRules());
+            }
         }
     }
 

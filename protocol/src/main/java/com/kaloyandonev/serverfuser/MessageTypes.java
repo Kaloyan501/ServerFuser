@@ -39,6 +39,7 @@ public final class MessageTypes {
 
     public static final byte TIME = 8;
     public static final byte WEATHER = 9;
+    public static final byte GAME_RULES = 10;
 
     private MessageTypes() {}
 
