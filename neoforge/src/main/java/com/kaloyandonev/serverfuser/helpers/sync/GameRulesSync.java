@@ -2,18 +2,13 @@ package com.kaloyandonev.serverfuser.helpers.sync;
 
 import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
-import com.mojang.serialization.Dynamic;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.NbtOps;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.world.level.GameRules;
+import com.kaloyandonev.serverfuser.Messages.GameRuleData;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import java.util.Map;
-import java.util.TreeMap;
 
 import static com.kaloyandonev.serverfuser.helpers.sync.GameRuleIO.readServerGamerules;
 
@@ -41,7 +36,7 @@ public final class GameRulesSync {
 
         Map<String, String> now = readServerGamerules(e.getServer());
         if (hearthbeat || !now.equals(lastSent)) {
-            SyncSend.send(new com.kaloyandonev.serverfuser.Messages.GameRules(now));
+            SyncSend.send(new GameRuleData(now));
             lastSent = now;
         }
 

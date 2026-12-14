@@ -50,7 +50,8 @@ class PacketRoundTripTest {
                 new Ping(),
                 new TransferQuery(A, B, 99),
                 new Time(11111111, 2300),
-                new Weather(false, false, 50, 200, 300)
+                new Weather(false, false, 50, 200, 300),
+                new GameRuleData(Map.of("doDaylightCycle", "true", "randomTickSpeed", "3"))
         );
     }
 

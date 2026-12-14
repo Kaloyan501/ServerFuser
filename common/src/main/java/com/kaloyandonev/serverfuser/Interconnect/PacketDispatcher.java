@@ -3,6 +3,7 @@ package com.kaloyandonev.serverfuser.Interconnect;
 import com.kaloyandonev.serverfuser.*;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.helpers.sync.GameRuleIO;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.ServerLevelData;
@@ -63,9 +64,9 @@ final class PacketDispatcher {
                 });
             }
             case Handshake h -> Constants.LOG.warn("[ServerFuser] unexpected Handshake from proxy");
-            case GameRules g -> {
-                if (g.gameRules().equals(readServerGamerules(server.get()))) return;
-                writeServerGamerules(server.get(), g.gameRules());
+            case GameRuleData g -> {
+                MinecraftServer s = server.get();
+                if (s != null) s.execute(() -> GameRuleIO.apply(s, g));
             }
         }
     }

@@ -79,6 +79,7 @@ public class TCP {
                     case Ping ignored -> conn.send(body);
                     case Time t -> SyncRelay.handle(conn, body);
                     case Weather w -> SyncRelay.handle(conn, body);
+                    case GameRuleData g -> SyncRelay.handle(conn, body);
                     default -> {}
                 }
             }

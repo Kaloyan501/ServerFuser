@@ -1,5 +1,6 @@
 package com.kaloyandonev.serverfuser.helpers.sync;
 
+import com.kaloyandonev.serverfuser.Messages.GameRuleData;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtOps;
@@ -28,5 +29,10 @@ public class GameRuleIO {
         GameRules g = new GameRules(new Dynamic<>(NbtOps.INSTANCE, tag));
 
         s.getGameRules().assignFrom(g, s);
+    }
+
+    public static void apply(MinecraftServer s, GameRuleData g){
+        if (g.gameRules().equals(readServerGamerules(s))) return;
+        writeServerGamerules(s, g.gameRules());
     }
 }
