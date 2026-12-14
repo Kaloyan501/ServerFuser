@@ -9,19 +9,25 @@ import java.io.IOException;
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.CONNECTIONS;
 
 public final class SyncRelay {
-    private static volatile byte[] lastTime, lastWeather;
+    private static volatile byte[] lastTime, lastWeather, lastGameRules;
 
     public static void handle(ShardConnection from, byte[] body) {
         if (!from.shardId().equals(ServerFuserVelocity.authorityShard)) return;   // only the authority may set these
-        if (body[0] == MessageTypes.TIME) lastTime = body; else lastWeather = body;
+        switch (body[0]) {
+            case MessageTypes.TIME -> lastTime = body;
+            case MessageTypes.WEATHER -> lastWeather = body;
+            case MessageTypes.GAME_RULES -> lastGameRules = body;
+            default -> throw new IllegalStateException("SyncRelay not wired for packet id " + body[0]);
+        }
         for (ShardConnection c : CONNECTIONS.values())
             if (c != from) try { c.send(body); } catch (IOException ignored) { }
     }
 
     /** Call right after the HS_OK reply, so a joining shard doesn't wait for the next publish. */
     public static void sendCached(ShardConnection c) throws IOException {
-        byte[] t = lastTime, w = lastWeather;
+        byte[] t = lastTime, w = lastWeather, g = lastGameRules;
         if (t != null) c.send(t);
         if (w != null) c.send(w);
+        if (g != null) c.send(g);
     }
 }
