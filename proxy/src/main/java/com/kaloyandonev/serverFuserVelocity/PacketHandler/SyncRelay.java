@@ -2,7 +2,6 @@ package com.kaloyandonev.serverFuserVelocity.PacketHandler;
 
 import com.kaloyandonev.serverFuserVelocity.Interconnect.ShardConnection;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
-import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.MessageTypes;
 
 import java.io.IOException;
@@ -18,9 +17,7 @@ public final class SyncRelay {
             case MessageTypes.TIME -> lastTime = body;
             case MessageTypes.WEATHER -> lastWeather = body;
             case MessageTypes.GAME_RULES -> {
-                if (!InterconnectClient.isSyncGamerules()){
-                    return;
-                }
+                if (!ServerFuserVelocity.syncGamerules) return;
                 lastGameRules = body;
             }
             default -> throw new IllegalStateException("SyncRelay not wired for packet id " + body[0]);

@@ -20,6 +20,7 @@ public record HandshakeResponse(String status, Boolean authority, Boolean syncGa
     public void write(DataOutputStream o) throws IOException {
         o.writeUTF(status);
         o.writeBoolean(authority);
+        o.writeBoolean(syncGameRules);
     }
 
     public static HandshakeResponse read(DataInputStream d) throws IOException {
