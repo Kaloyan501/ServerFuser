@@ -34,6 +34,7 @@ public class ServerFuserVelocity {
     private static volatile Thread interconnectThread;
 
     public static @Nullable UUID authorityShard;
+    public static Boolean syncGamerules;
 
     @Inject
     public ServerFuserVelocity(ProxyServer server, Logger logger, @DataDirectory Path dataDir) {
@@ -55,6 +56,9 @@ public class ServerFuserVelocity {
             try {authorityShard = UUID.fromString(s.trim());}
             catch (IllegalArgumentException e) { logger.warn("authorityShard is not a valid UUID: {}", s);}
         }
+
+        syncGamerules = config.node("serverfuser-proxy", "syncGameRules").getBoolean();
+
 
         Thread t = new Thread(() -> {
             interconnectStartedAtNanos = System.nanoTime();

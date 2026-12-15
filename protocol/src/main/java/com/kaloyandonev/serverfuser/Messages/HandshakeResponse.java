@@ -6,10 +6,12 @@ import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
 
-public record HandshakeResponse(String status, Boolean authority) implements Packet {
+public record HandshakeResponse(String status, Boolean authority, Boolean syncGameRules) implements Packet {
     /**
      * Implementation of the HandshakeResponse ServerFuser packet type. See Javadoc on Packets for more info about how to read/write a packet.
      * @param status - status of the handshake
+     * @param authority - Weather the shard connection to the Interconnect is the Time, Weather and GameRule authority.
+     * @param syncGameRules - Do we sync GameRules between shards?
      */
     public HandshakeResponse {
 
@@ -23,6 +25,7 @@ public record HandshakeResponse(String status, Boolean authority) implements Pac
     public static HandshakeResponse read(DataInputStream d) throws IOException {
         String status = d.readUTF();
         Boolean authority = d.readBoolean();
-        return new HandshakeResponse(status, authority);
+        Boolean syncGameRules = d.readBoolean();
+        return new HandshakeResponse(status, authority, syncGameRules);
     }
 }

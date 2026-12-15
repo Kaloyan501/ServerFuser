@@ -23,7 +23,7 @@ public final class GameRulesSync {
     //TODO: Find a better way to not get non-authoritative shards out of sync instead of sending all gamerules every 60s.
     @SubscribeEvent
     public static void onTick(ServerTickEvent.Post e) {
-        if (!InterconnectClient.isAuthority() || !InterconnectClient.isConnected()) {
+        if (!InterconnectClient.isAuthority() || !InterconnectClient.isConnected() || !InterconnectClient.isSyncGamerules()) {
             lastSent = null;
             ticks = 0;
             return;

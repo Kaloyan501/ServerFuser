@@ -37,6 +37,7 @@ public final class InterconnectClient {
     private volatile long lastLinkUpNs = System.nanoTime();
     private static volatile boolean connected = false;
     private static volatile boolean authority = false;
+    private static volatile boolean syncGamerules = false;
 
 
     public InterconnectClient(String host, int port, int lossTimeoutSeconds, Runnable onFatal) {
@@ -55,7 +56,9 @@ public final class InterconnectClient {
 
     public static boolean isConnected() { return connected; }
 
-    public static boolean isAuthority() {return authority; }
+    public static boolean isAuthority() { return authority; }
+
+    public static boolean isSyncGamerules() { return syncGamerules; }
 
     public void start(byte[] modHashSet, Supplier<MinecraftServer> server) {
         Constants.LOG.info("[ServerFuser #{}] client started: {}", id, System.identityHashCode(this));
@@ -170,6 +173,7 @@ public final class InterconnectClient {
             connected = true;
             Constants.LOG.info("[ServerFuser] Handshake accepted");
             authority = r.authority();
+            syncGamerules = r.syncGameRules();
         } else {
             Constants.LOG.error("[ServerFuser] Rejected by proxy: {}", r.status());
             running = false;       // stop retrying; the config has to be fixed

@@ -61,7 +61,7 @@ public class HandshakeHandler {
         ShardConnection old = CONNECTIONS.put(h.shardUUID(), conn);
         if (old != null) old.close();
 
-        conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK, authority)));
+        conn.send(Packets.encode(new HandshakeResponse(MessageTypes.HS_OK, authority, ServerFuserVelocity.syncGamerules)));
         SyncRelay.sendCached(conn);
         ServerFuserVelocity.logger.info("Handshake from shard {} with protocolVer {} and dataVer {} and modHashSet {}", h.shardUUID(), h.protocolVer(), h.dataVer(), HexFormat.of().formatHex(h.modHashSet()));
         return conn;
@@ -71,7 +71,7 @@ public class HandshakeHandler {
         ServerFuserVelocity.logger.info(status);
         try {
             ShardConnection c = new ShardConnection(shardId, socket, 0, new byte[0]);
-            c.send(Packets.encode(new HandshakeResponse(status, false)));
+            c.send(Packets.encode(new HandshakeResponse(status, false, false)));
         }
         catch (IOException ignored) { }
     }

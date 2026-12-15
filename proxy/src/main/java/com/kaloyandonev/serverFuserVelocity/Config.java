@@ -49,6 +49,11 @@ public class Config {
             authorityShard.set("!!!CHANGE-ME!!!");
             dirty = true;
         }
+        CommentedConfigurationNode syncGameRules = config.node("serverfuser-proxy", "syncGameRules");
+        if (syncGameRules.virtual()) {
+            syncGameRules.set(true);
+            dirty = true;
+        }
 
         if (dirty) loader.save(config);
         return config;
