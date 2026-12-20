@@ -15,7 +15,8 @@ public sealed interface Packet permits
         TransferQuery,
         Time,
         Weather,
-        GameRuleData
+        GameRuleData,
+        PresenceSync
     {
     byte id();
     void write(DataOutputStream o) throws IOException;

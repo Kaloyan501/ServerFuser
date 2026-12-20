@@ -3,6 +3,8 @@ package com.kaloyandonev.serverFuserVelocity;
 import com.google.inject.Inject;
 import com.kaloyandonev.serverFuserVelocity.Commands.Admin;
 import com.kaloyandonev.serverFuserVelocity.Interconnect.TCP;
+import com.kaloyandonev.serverFuserVelocity.PacketHandler.PresenceHandler;
+import com.kaloyandonev.serverFuserVelocity.Presence.PresenceListener;
 import com.velocitypowered.api.command.BrigadierCommand;
 import com.velocitypowered.api.command.CommandManager;
 import com.velocitypowered.api.command.CommandMeta;
@@ -21,6 +23,8 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 @Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT", dependencies = {@Dependency(id = "velocity-scoreboard-api", optional = true)})
 public class ServerFuserVelocity {
@@ -77,6 +81,7 @@ public class ServerFuserVelocity {
         interconnectThread = t;
         t.start();
 
+
         CommandManager commandManager = proxy.getCommandManager();
         BrigadierCommand commandToRegister = Admin.createAdminCommand(proxy, this);
         CommandMeta commandMeta = commandManager.metaBuilder(commandToRegister)
@@ -84,7 +89,10 @@ public class ServerFuserVelocity {
                 .plugin(this)
                 .build();
         commandManager.register(commandMeta, commandToRegister);
+
+        proxy.getEventManager().register(this, new PresenceListener());
     }
+
     public static Optional<RegisteredServer> serverFor(UUID shardId) {
         String name = config.node("serverfuser-proxy", "shards", shardId.toString()).getString();
         if (name == null) {

@@ -51,7 +51,9 @@ class PacketRoundTripTest {
                 new TransferQuery(A, B, 99),
                 new Time(11111111, 2300),
                 new Weather(false, false, 50, 200, 300),
-                new GameRuleData(Map.of("doDaylightCycle", "true", "randomTickSpeed", "3"))
+                new GameRuleData(Map.of("doDaylightCycle", "true", "randomTickSpeed", "3")),
+                new PresenceSync(List.of()),
+                new PresenceSync(List.of(new Presence(A, B, "uuid", "shard1"), new Presence(C, Presence.NO_SHARD, "uuid1", "")))
         );
     }
 

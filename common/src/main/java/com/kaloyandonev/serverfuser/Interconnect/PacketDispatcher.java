@@ -3,6 +3,7 @@ package com.kaloyandonev.serverfuser.Interconnect;
 import com.kaloyandonev.serverfuser.*;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.Presence.PresenceCache;
 import com.kaloyandonev.serverfuser.helpers.sync.GameRuleIO;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -68,6 +69,7 @@ final class PacketDispatcher {
                 MinecraftServer s = server.get();
                 if (s != null) s.execute(() -> GameRuleIO.apply(s, g));
             }
+            case PresenceSync ps -> PresenceCache.set(ps.players());
         }
     }
 

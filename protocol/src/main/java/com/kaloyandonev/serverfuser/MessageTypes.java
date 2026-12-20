@@ -41,6 +41,8 @@ public final class MessageTypes {
     public static final byte WEATHER = 9;
     public static final byte GAME_RULES = 10;
 
+    public static final byte PRESENCE_SYNC = 11;
+
     private MessageTypes() {}
 
     public static String statusName(byte s) {
