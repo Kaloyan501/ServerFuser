@@ -2,6 +2,7 @@ package com.kaloyandonev.serverfuser.Messages;
 
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Wire;
+import com.kaloyandonev.serverfuser.Presence.Presence;
 
 import java.io.DataInputStream;
 import java.io.DataOutputStream;

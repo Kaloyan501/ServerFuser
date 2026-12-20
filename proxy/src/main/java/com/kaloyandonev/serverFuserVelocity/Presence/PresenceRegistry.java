@@ -1,6 +1,6 @@
 package com.kaloyandonev.serverFuserVelocity.Presence;
 
-import com.kaloyandonev.serverfuser.Messages.Presence;
+import com.kaloyandonev.serverfuser.Presence.Presence;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;

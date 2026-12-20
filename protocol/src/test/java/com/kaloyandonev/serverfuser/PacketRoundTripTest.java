@@ -2,6 +2,7 @@ package com.kaloyandonev.serverfuser;
 
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.Presence.Presence;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

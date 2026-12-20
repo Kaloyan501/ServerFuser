@@ -1,7 +1,5 @@
 package com.kaloyandonev.serverfuser.Presence;
 
-import com.kaloyandonev.serverfuser.Messages.Presence;
-
 import java.util.List;
 import java.util.Optional;
 

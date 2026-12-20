@@ -3,6 +3,7 @@ package com.kaloyandonev.serverfuser.Interconnect;
 import com.kaloyandonev.serverfuser.*;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.Presence.PresenceCache;
 import com.kaloyandonev.serverfuser.config.Config;
 import net.minecraft.SharedConstants;
 import net.minecraft.server.MinecraftServer;
@@ -16,6 +17,7 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
+import java.util.List;
 
 public final class InterconnectClient {
     private final String host;
@@ -127,6 +129,7 @@ public final class InterconnectClient {
                 current = null;
                 connected = false;
                 authority = false;
+                PresenceCache.set(List.of());
                 System.out.println("[ServerFuser #" + id + "]  reader thread exiting");
                 outbox.clear(); //Clear inflight. Prevents dupe glithes.
                 Transfers.failAll(MessageTypes.STATUS_UNKNOWN);

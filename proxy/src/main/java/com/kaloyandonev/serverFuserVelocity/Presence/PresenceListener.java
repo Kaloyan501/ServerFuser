@@ -1,9 +1,9 @@
 package com.kaloyandonev.serverFuserVelocity.Presence;
 
-import com.google.common.eventbus.Subscribe;
 import com.kaloyandonev.serverFuserVelocity.PacketHandler.PresenceHandler;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
-import com.kaloyandonev.serverfuser.Messages.Presence;
+import com.kaloyandonev.serverfuser.Presence.Presence;
+import com.velocitypowered.api.event.Subscribe;
 import com.velocitypowered.api.event.connection.DisconnectEvent;
 import com.velocitypowered.api.event.player.ServerPostConnectEvent;
 import com.velocitypowered.api.proxy.Player;

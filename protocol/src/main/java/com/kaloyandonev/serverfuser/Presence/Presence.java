@@ -1,4 +1,4 @@
-package com.kaloyandonev.serverfuser.Messages;
+package com.kaloyandonev.serverfuser.Presence;
 
 import com.kaloyandonev.serverfuser.Messages.Helpers.Wire;
 
