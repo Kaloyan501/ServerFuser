@@ -17,7 +17,8 @@ public sealed interface Packet permits
         Weather,
         GameRuleData,
         PresenceSync,
-        SkipNight
+        SkipNight,
+        PresenceUpdate
     {
     byte id();
     void write(DataOutputStream o) throws IOException;

@@ -15,6 +15,7 @@ import java.util.UUID;
 
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.CONNECTIONS;
 import static com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectRuntimeConstants.PENDING;
+import static com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity.logger;
 import static com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity.proxy;
 import static com.kaloyandonev.serverFuserVelocity.TransferRouter.failToSender;
 
@@ -83,7 +84,7 @@ public class TCP {
                     case SkipNight sn -> {
                         ShardConnection a = ServerFuserVelocity.authorityShard == null ? null
                                 : CONNECTIONS.get(ServerFuserVelocity.authorityShard);
-                        if (a != null && a != conn) try { a.send(body); } catch (IOException e) {}
+                        if (a != null && a != conn) try { a.send(body); } catch (IOException e) { logger.warn("Dropped forward for sleep!"); }
                     }
                     default -> {}
                 }

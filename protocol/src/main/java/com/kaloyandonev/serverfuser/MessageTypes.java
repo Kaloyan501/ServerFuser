@@ -44,6 +44,8 @@ public final class MessageTypes {
     public static final byte PRESENCE_SYNC = 11;
     public static final byte SKIP_NIGHT = 12;
 
+    public static final byte PRESENCE_UPDATE = 13;
+
     private MessageTypes() {}
 
     public static String statusName(byte s) {

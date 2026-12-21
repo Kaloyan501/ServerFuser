@@ -3,6 +3,7 @@ package com.kaloyandonev.serverfuser;
 
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.config.ConfigNeo;
+import com.kaloyandonev.serverfuser.helpers.presence.PresenceHelper;
 import com.kaloyandonev.serverfuser.helpers.transfer.TransferHandlers.EntityTransfer;
 import com.kaloyandonev.serverfuser.helpers.transfer.TransferHandlers.PlayerTransfer;
 import com.mojang.brigadier.Command;
@@ -39,6 +40,7 @@ public class ServerFuser {
     public ServerFuser(@NotNull IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, ConfigNeo.SPEC);
         modEventBus.addListener(this::onCommonSetup);
+        modEventBus.register(new PresenceHelper());
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event){

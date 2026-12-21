@@ -72,6 +72,7 @@ final class PacketDispatcher {
             }
             case PresenceSync ps -> PresenceCache.set(ps.players());
             case SkipNight sn -> SleepSkip.request();
+            case PresenceUpdate ignored -> Constants.LOG.warn("[ServerFuser] unexpected PresenceUpdate from proxy");
         }
     }
 

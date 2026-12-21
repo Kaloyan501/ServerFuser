@@ -1,5 +1,6 @@
 package com.kaloyandonev.serverfuser.mixin;
 
+import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
 import com.kaloyandonev.serverfuser.Messages.SkipNight;
 import com.kaloyandonev.serverfuser.helpers.sleep.SleepSkip;
@@ -31,12 +32,17 @@ abstract class ServerLevelMixin {
         ServerLevel self = (ServerLevel) (Object) this;
         if (self.dimension() != Level.OVERWORLD) return original.call(status, pct);
 
-        if (self.isDay()) { SleepSkip.clear(); SleepSkip.requested = false; }
+        if (self.isDay()) {
+            SleepSkip.clear();
+            SleepSkip.requested = false;
+            Constants.LOG.debug("[Sleep] It is day, skipping.");
+        }
 
         if (!InterconnectClient.isAuthority()) {
             if (!InterconnectClient.isConnected()) SleepSkip.requested = false;
             else if (!self.isDay() && !SleepSkip.requested
                     && original.call(status, pct) && status.areEnoughDeepSleeping(pct, self.players())) {
+                Constants.LOG.debug("[Sleep] Sending SkipNight Packet...");
                 SyncSend.send(new SkipNight());
                 SleepSkip.requested = true;
             }

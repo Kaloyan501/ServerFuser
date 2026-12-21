@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.Objects;
 import java.util.UUID;
 
-public record Presence(UUID playerUUID, UUID shardUUID, String playerName, String shardName) {
+public record Presence(UUID playerUUID, UUID shardUUID, String playerName, String shardName, boolean countToSleep, boolean sleepLongEnough) {
     public static final UUID NO_SHARD = new UUID(0, 0);
     public static final int MIN_BYTES = 16 + 16 + 2 + 2;
 
@@ -22,9 +22,11 @@ public record Presence(UUID playerUUID, UUID shardUUID, String playerName, Strin
         Wire.writeUuid(o, shardUUID);
         o.writeUTF(playerName);
         o.writeUTF(shardName);
+        o.writeBoolean(countToSleep);
+        o.writeBoolean(sleepLongEnough);
     }
 
     public static Presence read(DataInputStream d) throws IOException {
-        return new Presence(Wire.readUuid(d), Wire.readUuid(d), d.readUTF(), d.readUTF());
+        return new Presence(Wire.readUuid(d), Wire.readUuid(d), d.readUTF(), d.readUTF(), d.readBoolean(), d.readBoolean());
     }
 }
