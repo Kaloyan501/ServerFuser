@@ -10,11 +10,22 @@ import java.util.UUID;
 
 public record Presence(UUID playerUUID, UUID shardUUID, String playerName, String shardName, boolean countToSleep, boolean sleepLongEnough) {
     public static final UUID NO_SHARD = new UUID(0, 0);
-    public static final int MIN_BYTES = 16 + 16 + 2 + 2;
+    public static final int MIN_BYTES = 16 + 16 + 2 + 2 + 1 + 1;
 
     public Presence {
         Objects.requireNonNull(playerUUID); Objects.requireNonNull(shardUUID);
         Objects.requireNonNull(playerName); Objects.requireNonNull(shardName);
+    }
+
+    public static Presence skeleton(UUID player, String name) {
+        return new Presence(player, NO_SHARD, name, "", true, false);
+    }
+
+    public Presence withSleep(boolean count, boolean deep) { return new Presence(playerUUID, shardUUID, playerName, shardName, count, deep); }
+
+    public Presence mergeReport(Presence report) {
+        return new Presence(playerUUID, shardUUID, playerName, shardName,       // proxy-owned
+                report.countToSleep, report.sleepLongEnough);        // shard-owned
     }
 
     public void write(DataOutputStream o) throws IOException {

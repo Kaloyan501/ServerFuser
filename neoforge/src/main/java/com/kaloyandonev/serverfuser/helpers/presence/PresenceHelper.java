@@ -14,97 +14,15 @@ import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerWakeUpEvent;
 
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.UnaryOperator;
+
 public class PresenceHelper {
-    @SubscribeEvent
-    public void onLogin(PlayerEvent.PlayerLoggedInEvent e) {
-        Player player = e.getEntity();
-
-        PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
-            boolean countToSleep = !player.isSpectator() && player.level().dimension() == Level.OVERWORLD;
-
-            boolean sleepLongEnough = player.isSleeping() && player.isSleepingLongEnough();
-
-            Presence updated = new Presence(
-                    existing.playerUUID(),
-                    existing.shardUUID(),
-                    existing.playerName(),
-                    existing.shardName(),
-                    countToSleep,
-                    sleepLongEnough
-            );
-
-            SyncSend.send(new PresenceUpdate(updated));
-        }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
-    }
-
-    @SubscribeEvent
-    public void hasDeepSleep(CanContinueSleepingEvent e) {
-        if (e.getEntity() instanceof ServerPlayer player) {
-            if (player.isSleepingLongEnough()) {
-                PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
-                    Presence updated = new Presence(
-                            existing.playerUUID(),
-                            existing.shardUUID(),
-                            existing.playerName(),
-                            existing.shardName(),
-                            existing.countToSleep(),
-                            true
-                    );
-
-                    SyncSend.send(new PresenceUpdate(updated));
-                }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public void wakeUpDuringSleep(PlayerWakeUpEvent e){
-        if (e.getEntity() instanceof ServerPlayer player) {
-            PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
-                Presence updated = new Presence(
-                        existing.playerUUID(),
-                        existing.shardUUID(),
-                        existing.playerName(),
-                        existing.shardName(),
-                        existing.countToSleep(),
-                        false
-                );
-
-                SyncSend.send(new PresenceUpdate(updated));
-            }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
-        }
-    }
-
-    @SubscribeEvent
-    public void checkIfSleepEligible(PlayerEvent.PlayerChangeGameModeEvent e) {
-        Player player = e.getEntity();
-
-        if (e.getNewGameMode() == GameType.SPECTATOR) {
-            PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
-                Presence updated = new Presence(
-                        existing.playerUUID(),
-                        existing.shardUUID(),
-                        existing.playerName(),
-                        existing.shardName(),
-                        false,
-                        false
-                );
-
-                SyncSend.send(new PresenceUpdate(updated));
-            }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
-        } else {
-            PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
-                Presence updated = new Presence(
-                        existing.playerUUID(),
-                        existing.shardUUID(),
-                        existing.playerName(),
-                        existing.shardName(),
-                        true,
-                        false
-                );
-
-                SyncSend.send(new PresenceUpdate(updated));
-            }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
-        }
+    public static void report(ServerPlayer p, UnaryOperator<Presence> change) {
+        Presence base = PresenceCache.byUUID(p.getUUID())
+                .orElseGet(() -> Presence.skeleton(p.getUUID(), p.getGameProfile().getName()));
+        SyncSend.send(new PresenceUpdate(change.apply(base)));
     }
 }

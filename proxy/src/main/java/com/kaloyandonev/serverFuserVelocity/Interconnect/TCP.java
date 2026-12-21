@@ -8,6 +8,7 @@ import com.kaloyandonev.serverfuser.Frames;
 import com.kaloyandonev.serverfuser.MessageTypes;
 import com.kaloyandonev.serverfuser.Messages.*;
 import com.kaloyandonev.serverfuser.Messages.Helpers.Packets;
+import com.kaloyandonev.serverfuser.Presence.Presence;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
 
 import java.io.*;
@@ -88,8 +89,11 @@ public class TCP {
                         if (a != null && a != conn) try { a.send(body); } catch (IOException e) { logger.warn("Dropped forward for sleep!"); }
                     }
                     case PresenceUpdate pu -> {
-                        PresenceRegistry.put(pu.presence());
-                        PresenceHandler.changed();
+                        Presence cur = PresenceRegistry.byUuid(pu.presence().playerUUID());
+                        if (cur != null && cur.shardUUID().equals(conn.shardId())) {
+                            Presence merged = cur.mergeReport(pu.presence());
+                            if (!merged.equals(cur)) { PresenceRegistry.put(merged); PresenceHandler.changed(); }
+                        }
                     }
                     default -> {}
                 }

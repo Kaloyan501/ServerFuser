@@ -35,7 +35,6 @@ abstract class ServerLevelMixin {
         if (self.isDay()) {
             SleepSkip.clear();
             SleepSkip.requested = false;
-            Constants.LOG.debug("[Sleep] It is day, skipping.");
         }
 
         if (!InterconnectClient.isAuthority()) {
