@@ -54,8 +54,8 @@ class PacketRoundTripTest {
                 new Weather(false, false, 50, 200, 300),
                 new GameRuleData(Map.of("doDaylightCycle", "true", "randomTickSpeed", "3")),
                 new PresenceSync(List.of()),
-                new PresenceSync(List.of(new Presence(A, B, "uuid", "shard1", false, false), new Presence(C, Presence.NO_SHARD, "uuid1", "", false, false))),
-                new PresenceUpdate(new Presence(A, B, "someone", "somewhere", false, false))
+                new PresenceSync(List.of(new Presence(A, B, "uuid", "shard1", false, false, false), new Presence(C, Presence.NO_SHARD, "uuid1", "", false, false, false))),
+                new PresenceUpdate(new Presence(A, B, "someone", "somewhere", false, false, false))
         );
     }
 

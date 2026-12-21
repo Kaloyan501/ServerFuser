@@ -13,7 +13,7 @@ import java.util.*;
 
 @EventBusSubscriber(modid = Constants.MOD_ID, value = Dist.DEDICATED_SERVER)
 public final class SleepStateSync {
-    private record Flags(boolean count, boolean deep) {}
+    private record Flags(boolean count, boolean deep, boolean sleeping) {}
 
     private static final int EVERY = 10;
     private static final int HEARTBEAT = 200;
@@ -30,10 +30,10 @@ public final class SleepStateSync {
         Set<UUID> seen = new HashSet<>();
         for (ServerPlayer p : e.getServer().getPlayerList().getPlayers()) {
             Flags now = new Flags(!p.isSpectator() && p.level().dimension() == Level.OVERWORLD,
-                    p.isSleeping() && p.isSleepingLongEnough());
+                    p.isSleeping() && p.isSleepingLongEnough(), p.isSleeping());
             seen.add(p.getUUID());
             if (heartbeat || !now.equals(lastSent.get(p.getUUID()))) {
-                PresenceHelper.report(p, b -> b.withSleep(now.count(), now.deep()));
+                PresenceHelper.report(p, b -> b.withSleep(now.count(), now.deep(), now.sleeping()));
                 lastSent.put(p.getUUID(), now);
             }
         }

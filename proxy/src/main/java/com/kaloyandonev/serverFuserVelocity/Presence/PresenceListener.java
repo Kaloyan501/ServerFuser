@@ -16,7 +16,7 @@ public final class PresenceListener {
         Player p = e.getPlayer();
         p.getCurrentServer().ifPresent(sc -> {
             String server = sc.getServerInfo().getName();
-            PresenceRegistry.put(new Presence(p.getUniqueId(), shardForServer(server), p.getUsername(), server, true, false));
+            PresenceRegistry.put(new Presence(p.getUniqueId(), shardForServer(server), p.getUsername(), server, true, false, false));
             PresenceHandler.changed();
         });
     }
