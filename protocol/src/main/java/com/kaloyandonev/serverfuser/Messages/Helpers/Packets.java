@@ -58,6 +58,7 @@ public final class Packets {
             case MessageTypes.WEATHER -> Weather.read(d);
             case MessageTypes.GAME_RULES -> GameRuleData.read(d);
             case MessageTypes.PRESENCE_SYNC -> PresenceSync.read(d);
+            case MessageTypes.SKIP_NIGHT -> SkipNight.read(d);
             default -> throw new IOException("unknown packet id " + id);
         };
     }

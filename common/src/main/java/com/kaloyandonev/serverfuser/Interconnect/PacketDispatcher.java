@@ -70,6 +70,7 @@ final class PacketDispatcher {
                 if (s != null) s.execute(() -> GameRuleIO.apply(s, g));
             }
             case PresenceSync ps -> PresenceCache.set(ps.players());
+            case SkipNight ignored -> {}
         }
     }
 

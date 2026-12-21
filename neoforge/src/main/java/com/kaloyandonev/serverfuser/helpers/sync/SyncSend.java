@@ -8,7 +8,7 @@ import com.kaloyandonev.serverfuser.Messages.Packet;
 import java.io.IOException;
 
 public class SyncSend {
-    static void send(Packet p) {
+    public static void send(Packet p) {
         try { InterconnectClient.send(Packets.encode(p)); }
         catch (IOException ex) { Constants.LOG.error("[sync] encode failed: {}", ex.toString()); }
     }

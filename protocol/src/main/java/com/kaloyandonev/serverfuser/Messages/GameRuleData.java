@@ -5,6 +5,7 @@ import com.kaloyandonev.serverfuser.MessageTypes;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.io.IOException;
+import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -16,7 +17,7 @@ public record GameRuleData(Map<String, String> gameRules) implements Packet {
      * @param gameRules - Map object with 2 string keys, 1. Game Rule Key (String), 2. Game Rule Value (String)
      */
     public GameRuleData {
-
+        gameRules = Collections.unmodifiableSortedMap(new TreeMap<>(gameRules));
     }
 
     public byte id(){return MessageTypes.GAME_RULES; }
