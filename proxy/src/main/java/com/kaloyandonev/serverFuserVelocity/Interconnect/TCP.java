@@ -80,6 +80,11 @@ public class TCP {
                     case Time t -> SyncRelay.handle(conn, body);
                     case Weather w -> SyncRelay.handle(conn, body);
                     case GameRuleData g -> SyncRelay.handle(conn, body);
+                    case SkipNight sn -> {
+                        ShardConnection a = ServerFuserVelocity.authorityShard == null ? null
+                                : CONNECTIONS.get(ServerFuserVelocity.authorityShard);
+                        if (a != null && a != conn) try { a.send(body); } catch (IOException e) {}
+                    }
                     default -> {}
                 }
             }
