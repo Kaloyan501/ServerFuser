@@ -1,6 +1,7 @@
 package com.kaloyandonev.serverFuserVelocity.Interconnect;
 
 import com.kaloyandonev.serverFuserVelocity.PacketHandler.*;
+import com.kaloyandonev.serverFuserVelocity.Presence.PresenceRegistry;
 import com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity;
 import com.kaloyandonev.serverFuserVelocity.TransferRouter;
 import com.kaloyandonev.serverfuser.Frames;
@@ -85,6 +86,9 @@ public class TCP {
                         ShardConnection a = ServerFuserVelocity.authorityShard == null ? null
                                 : CONNECTIONS.get(ServerFuserVelocity.authorityShard);
                         if (a != null && a != conn) try { a.send(body); } catch (IOException e) { logger.warn("Dropped forward for sleep!"); }
+                    }
+                    case PresenceUpdate pu -> {
+                        PresenceRegistry.put(pu.presence());
                     }
                     default -> {}
                 }
