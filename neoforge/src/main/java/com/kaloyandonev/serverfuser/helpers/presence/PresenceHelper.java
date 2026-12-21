@@ -49,6 +49,8 @@ public class PresenceHelper {
                             existing.countToSleep(),
                             true
                     );
+
+                    SyncSend.send(new PresenceUpdate(updated));
                 }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
             }
         }
@@ -66,6 +68,8 @@ public class PresenceHelper {
                         existing.countToSleep(),
                         false
                 );
+
+                SyncSend.send(new PresenceUpdate(updated));
             }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
         }
     }
@@ -84,6 +88,8 @@ public class PresenceHelper {
                         false,
                         false
                 );
+
+                SyncSend.send(new PresenceUpdate(updated));
             }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
         } else {
             PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
@@ -92,9 +98,11 @@ public class PresenceHelper {
                         existing.shardUUID(),
                         existing.playerName(),
                         existing.shardName(),
-                        false,
+                        true,
                         false
                 );
+
+                SyncSend.send(new PresenceUpdate(updated));
             }, () -> Constants.LOG.warn("[Presence] No Presence entry yet for {}", player.getGameProfile().getName()));
         }
     }
