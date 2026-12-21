@@ -7,6 +7,7 @@ import com.kaloyandonev.serverfuser.Presence.PresenceCache;
 import com.kaloyandonev.serverfuser.helpers.sync.SyncSend;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
@@ -78,7 +79,7 @@ public class PresenceHelper {
     public void checkIfSleepEligible(PlayerEvent.PlayerChangeGameModeEvent e) {
         Player player = e.getEntity();
 
-        if (player.isSpectator()) {
+        if (e.getNewGameMode() == GameType.SPECTATOR) {
             PresenceCache.byUUID(player.getUUID()).ifPresentOrElse(existing -> {
                 Presence updated = new Presence(
                         existing.playerUUID(),

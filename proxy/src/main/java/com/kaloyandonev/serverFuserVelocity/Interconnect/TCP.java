@@ -89,6 +89,7 @@ public class TCP {
                     }
                     case PresenceUpdate pu -> {
                         PresenceRegistry.put(pu.presence());
+                        PresenceHandler.changed();
                     }
                     default -> {}
                 }
