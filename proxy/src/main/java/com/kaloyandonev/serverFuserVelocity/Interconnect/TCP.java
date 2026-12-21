@@ -85,9 +85,19 @@ public class TCP {
                     case GameRuleData g -> SyncRelay.handle(conn, body);
                     case PresenceUpdate pu -> {
                         Presence cur = PresenceRegistry.byUuid(pu.presence().playerUUID());
-                        if (cur != null && cur.shardUUID().equals(conn.shardId())) {
+
+                        if (cur == null) {
+                            logger.warn("[Sleep] Rejected PresenceUpdate: unknown player {}",
+                                    pu.presence().playerUUID());
+                        } else if (!cur.shardUUID().equals(conn.shardId())) {
+                            logger.warn("[Sleep] Rejected PresenceUpdate from shard {} for player {} (registered shard: {})",
+                                    conn.shardId(), pu.presence().playerUUID(), cur.shardUUID());
+                        } else {
                             Presence merged = cur.mergeReport(pu.presence());
-                            if (!merged.equals(cur)) { PresenceRegistry.put(merged); PresenceHandler.changed(); }
+                            if (!merged.equals(cur)) {
+                                PresenceRegistry.put(merged);
+                                PresenceHandler.changed();
+                            }
                         }
                     }
                     default -> {}
