@@ -25,31 +25,22 @@ abstract class ServerLevelMixin {
     @Shadow protected abstract void wakeUpAllPlayers();
     @Shadow protected abstract void resetWeatherCycle();
 
-    static boolean requested = false;
-
     @WrapOperation(method = "tick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/SleepStatus;areEnoughSleeping(I)Z"))
     private boolean sf$sleepBlock(SleepStatus status, int pct, Operation<Boolean> original) {
         ServerLevel self = (ServerLevel) (Object) this;
+        if (self.dimension() != Level.OVERWORLD) return original.call(status, pct);
 
-        // Short-circuit areEnoughSleeping, making vanilla code not execute and sleeping using ServerFuser here.
-        // Ignoring sleeping percentage because presumably we will be running on a large server with SleepingPercentage = 0
-
-        if (self.getLevel().equals(ServerLevel.OVERWORLD)) {
-            return original.call(status, pct);
-        }
-
-        boolean vanillaSkip = original.call(status, pct) && status.areEnoughDeepSleeping(pct, self.players());
+        if (self.isDay()) { SleepSkip.clear(); SleepSkip.requested = false; }
 
         if (!InterconnectClient.isAuthority()) {
-            if (self.isDay()){
-                requested = false;
-                SleepSkip.clear();
-            } else if (vanillaSkip && !requested && InterconnectClient.isConnected()){
+            if (!InterconnectClient.isConnected()) SleepSkip.requested = false;
+            else if (!self.isDay() && !SleepSkip.requested
+                    && original.call(status, pct) && status.areEnoughDeepSleeping(pct, self.players())) {
                 SyncSend.send(new SkipNight());
-                requested = true;
+                SleepSkip.requested = true;
             }
-
+            return false;
         }
         return original.call(status, pct) || (SleepSkip.isForced() && !self.isDay());
     }
