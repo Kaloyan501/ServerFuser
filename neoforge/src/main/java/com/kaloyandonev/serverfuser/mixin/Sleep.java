@@ -1,10 +1,8 @@
 package com.kaloyandonev.serverfuser.mixin;
 
-import com.kaloyandonev.serverfuser.Constants;
 import com.kaloyandonev.serverfuser.Interconnect.InterconnectClient;
-import com.kaloyandonev.serverfuser.Messages.SkipNight;
-import com.kaloyandonev.serverfuser.helpers.sleep.SleepSkip;
-import com.kaloyandonev.serverfuser.helpers.sync.SyncSend;
+import com.kaloyandonev.serverfuser.Presence.PresenceCache;
+import com.kaloyandonev.serverfuser.helpers.presence.SleepPolicy;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -32,28 +30,14 @@ abstract class ServerLevelMixin {
         ServerLevel self = (ServerLevel) (Object) this;
         if (self.dimension() != Level.OVERWORLD) return original.call(status, pct);
 
-        if (self.isDay()) {
-            SleepSkip.clear();
-            SleepSkip.requested = false;
-        }
-
-        if (!InterconnectClient.isAuthority()) {
-            if (!InterconnectClient.isConnected()) SleepSkip.requested = false;
-            else if (!self.isDay() && !SleepSkip.requested
-                    && original.call(status, pct) && status.areEnoughDeepSleeping(pct, self.players())) {
-                Constants.LOG.debug("[Sleep] Sending SkipNight Packet...");
-                SyncSend.send(new SkipNight());
-                SleepSkip.requested = true;
-            }
-            return false;
-        }
-        return original.call(status, pct) || (SleepSkip.isForced() && !self.isDay());
+        if (!InterconnectClient.isAuthority()) return false;
+        return !self.isDay() && SleepPolicy.enough(pct, PresenceCache.all());
     }
 
     @ModifyExpressionValue(method = "tick",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/server/players/SleepStatus;areEnoughDeepSleeping(ILjava/util/List;)Z"))
     private boolean sf$deepSleep(boolean original) {
         ServerLevel self = (ServerLevel) (Object) this;
-        return original || (self.dimension() == Level.OVERWORLD && SleepSkip.isForced() && !self.isDay());
+        return self.dimension() == Level.OVERWORLD || original;
     }
 }

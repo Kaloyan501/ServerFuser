@@ -42,9 +42,8 @@ public final class MessageTypes {
     public static final byte GAME_RULES = 10;
 
     public static final byte PRESENCE_SYNC = 11;
-    public static final byte SKIP_NIGHT = 12;
 
-    public static final byte PRESENCE_UPDATE = 13;
+    public static final byte PRESENCE_UPDATE = 12;
 
     private MessageTypes() {}
 

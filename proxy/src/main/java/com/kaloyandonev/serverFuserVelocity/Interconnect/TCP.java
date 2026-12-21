@@ -83,11 +83,6 @@ public class TCP {
                     case Time t -> SyncRelay.handle(conn, body);
                     case Weather w -> SyncRelay.handle(conn, body);
                     case GameRuleData g -> SyncRelay.handle(conn, body);
-                    case SkipNight sn -> {
-                        ShardConnection a = ServerFuserVelocity.authorityShard == null ? null
-                                : CONNECTIONS.get(ServerFuserVelocity.authorityShard);
-                        if (a != null && a != conn) try { a.send(body); } catch (IOException e) { logger.warn("Dropped forward for sleep!"); }
-                    }
                     case PresenceUpdate pu -> {
                         Presence cur = PresenceRegistry.byUuid(pu.presence().playerUUID());
                         if (cur != null && cur.shardUUID().equals(conn.shardId())) {

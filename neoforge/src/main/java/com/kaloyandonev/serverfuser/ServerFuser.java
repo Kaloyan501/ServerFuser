@@ -41,7 +41,6 @@ public class ServerFuser {
     public ServerFuser(@NotNull IEventBus modEventBus, ModContainer modContainer) {
         modContainer.registerConfig(ModConfig.Type.COMMON, ConfigNeo.SPEC);
         modEventBus.addListener(this::onCommonSetup);
-        NeoForge.EVENT_BUS.register(new PresenceHelper());
     }
 
     private void onCommonSetup(FMLCommonSetupEvent event){

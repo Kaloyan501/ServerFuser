@@ -17,7 +17,6 @@ public sealed interface Packet permits
         Weather,
         GameRuleData,
         PresenceSync,
-        SkipNight,
         PresenceUpdate
     {
     byte id();
