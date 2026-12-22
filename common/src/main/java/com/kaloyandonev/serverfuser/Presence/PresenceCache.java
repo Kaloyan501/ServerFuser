@@ -6,8 +6,10 @@ import java.util.UUID;
 
 public final class PresenceCache {
     private static volatile List<Presence> players = List.of();        // immutable snapshot, swapped whole
+    private static volatile Runnable onChange = () -> {};
 
-    public static void set(List<Presence> p) { players = p; }
+    public static void onChange(Runnable r) { onChange = r; }
+    public static void set(List<Presence> p) { players = p; onChange.run(); }
     public static List<Presence> all() { return players; }
 
     public static Optional<Presence> byName(String name) {

@@ -6,9 +6,7 @@
   "mixins": [
     "BroadcastChatMessage",
     "SuppressTransferLeave",
-    "ServerLevelMixin",
-    "PresenceCacheMixin",
-    "ServerLevelInvoker"
+    "ServerLevelMixin"
   ],
   "client": [],
   "server": [],

@@ -52,31 +52,6 @@ abstract class ServerLevelMixin {
             cancellable = true
     )
     private void sf$announceSleepStatus(CallbackInfo ci) {
-        ServerLevel self = (ServerLevel) (Object) this;
-
-        if (self.dimension() != Level.OVERWORLD) return;
-
-        int pct = self.getGameRules()
-                .getInt(GameRules.RULE_PLAYERS_SLEEPING_PERCENTAGE);
-
-        var roster = PresenceCache.all();
-
-        int sleeping = 0;
-
-        for (Presence p : PresenceCache.all()) {
-            if (!p.countToSleep()) continue;
-            if (p.shardUUID().equals(Presence.NO_SHARD)) continue;
-            if (p.sleeping()) sleeping++;
-        }
-
-        int needed = SleepPolicy.neededToSkip(pct, PresenceCache.all());
-
-        Component component = Component.literal(sleeping + "/" + needed + " players sleeping");
-
-        for (ServerPlayer player : players) {
-            player.displayClientMessage(component, true);
-        }
-
-        ci.cancel();
+        if (((ServerLevel) (Object) this).dimension() == Level.OVERWORLD) ci.cancel();
     }
 }
