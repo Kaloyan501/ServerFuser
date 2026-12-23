@@ -29,3 +29,8 @@ build
 eclipse
 run
 runs
+
+# heaviest object in the universe (aka node_modules) and friends
+docs/node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
