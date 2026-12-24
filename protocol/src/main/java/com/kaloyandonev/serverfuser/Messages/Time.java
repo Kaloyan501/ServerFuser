@@ -11,7 +11,7 @@ public record Time(long gameTime, long dayTime) implements Packet{
      * Implementation of the Time ServerFuser packet type. Emitted from the interconnect to the shards periodically, to sync game time.
      * See Javadoc on Packets for more info about how to read/write a packet.
      * @param gameTime - World time (ticks since world creation)
-     * @param dayTime - Time of Minecraft world (sunrise, sunset, etc.)
+     * @param dayTime - Daytime absolute counter
       */
     public Time {
 

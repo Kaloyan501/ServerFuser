@@ -1,6 +1,6 @@
 # Entity Data
 
-Packet used to transfer a whole entity to another shard by using NBT to JSON serialization.
+Packet used to transfer a whole entity to another shard by sending the gzip-compressed binary NBT object.
 
 This packet is used in [Subsystem/Player and Entity Transfer](../../subsystems/player_and_entity_transfer.md)
 

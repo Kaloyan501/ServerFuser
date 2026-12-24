@@ -10,4 +10,4 @@ The Game Rule Data packet requires the following data to be provided:
 
     This Map holds the keys and values of ALL gamerules. 
     
-    The first String is the Game Rule Key (e.g. doWeatherCycle), the second String is the Game Rule Value (e.g. 1 or true)
+    The first String is the Game Rule Key (e.g. doWeatherCycle), the second String is the Game Rule Value.

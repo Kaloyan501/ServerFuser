@@ -1,6 +1,6 @@
 # Player Data
 
-Packet used to transfer a specific player's player data to another shard.
+Packet used to transfer a specific player's player data to another shard by sending the gzip-compressed binary NBT object.
 This packet is used in [Subsystem/Player and Entity Transfer](../../subsystems/player_and_entity_transfer.md)
 
 ## Inputs
