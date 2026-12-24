@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.util.UUID;
 
 /**
- * Implementation of the Chat ServerFuser packet type. See Javadoc on Packets for more info about how to read/write a packet.
+ * Implementation of the TransferQuery ServerFuser packet type. See Javadoc on Packets for more info about how to read/write a packet.
  * Answers the question of if we have applied txID X to the target server.
  * Answered with a TransferAck
  * @param senderUUID - Sender shard UUID

@@ -24,10 +24,21 @@ export default defineConfig({
                 { text: 'Common', link: '/subprojects/common.md'}
             ]},
             { text: 'Packets', items: [
-                { text: 'How packets fit together', link: '/packets/' },
-                { text: 'Defining a packet', link: '/packets/definition' },
-                { text: 'Wire format', link: '/packets/wire-format' },
-                { text: 'Adding and maintaining', link: '/packets/maintaining' },
+                { text: 'Messages', collapsed: true, items: [
+                    {text: "Chat", link: '/packets/messages/chat'},
+                    {text: "Entity Data", link: '/packets/messages/entitydata.md'},
+                    {text: "Game Rule Data", link: '/packets/messages/gameruledata.md'},
+                    {text: "Handshake", link: '/packets/messages/handshake.md'},
+                    {text: "Handshake Respoce", link: '/packets/messages/handshakeresponce.md'},
+                    {text: "Ping", link: '/packets/messages/ping.md'},
+                    {text: "Player Data", link: '/packets/messages/playerdata.md'},
+                    {text: "Presence Sync", link: "/packets/messages/presencesync.md"},
+                    {text: "Presence Update", link: "/packets/messages/presenceupdate.md"},
+                    {text: "Time", link: "/packets/messages/time.md"},
+                    {text: "Transfer Ack", link:"/packets/messages/transferack.md"},
+                    {text: "Transfer Query", link: "/packets/messages/transferquery.md"},
+                    {text: "Weather", link: "/packets/messages/weather.md"}
+                ]},
             ]},
         ],
     },
