@@ -21,7 +21,7 @@ import static com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity.logger;
 import static com.kaloyandonev.serverFuserVelocity.ServerFuserVelocity.proxy;
 import static com.kaloyandonev.serverFuserVelocity.TransferRouter.failToSender;
 
-public class TCP {
+public class InterconnectServer {
 
     static boolean isKnownBackend(InetAddress remote) {
         for (RegisteredServer rs : proxy.getAllServers()) {
