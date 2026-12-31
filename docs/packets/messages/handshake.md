@@ -1,7 +1,7 @@
 # Handshake
 
 Packet used to start a handshake from the Shard to the Interconnect.
-This packet is used in [Subsystem/Handshake](../../subsystem/handshake.md)
+This packet is used in [Subsystem/Handshake](../../subsystems/handshake.md)
 
 Pair packet with [Handshake Responce](../../packets/messages/handshakeresponce.md)
 

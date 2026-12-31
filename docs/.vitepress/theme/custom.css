@@ -1,0 +1,8 @@
+a.src-link::before {
+  content: "";
+  display: inline-block;
+  width: 1em; height: 1em;
+  margin-right: 0.3em;
+  vertical-align: -0.15em;
+  background: url('/ServerFuser/java.svg') no-repeat center / contain;
+}

@@ -2,8 +2,7 @@ package com.kaloyandonev.serverFuserVelocity;
 
 import com.google.inject.Inject;
 import com.kaloyandonev.serverFuserVelocity.Commands.Admin;
-import com.kaloyandonev.serverFuserVelocity.Interconnect.TCP;
-import com.kaloyandonev.serverFuserVelocity.PacketHandler.PresenceHandler;
+import com.kaloyandonev.serverFuserVelocity.Interconnect.InterconnectServer;
 import com.kaloyandonev.serverFuserVelocity.Presence.PresenceListener;
 import com.velocitypowered.api.command.BrigadierCommand;
 import com.velocitypowered.api.command.CommandManager;
@@ -23,8 +22,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 @Plugin(id = "serverfuservelocity", name = "ServerFuserVelocity", version = "1.0-SNAPSHOT", dependencies = {@Dependency(id = "velocity-scoreboard-api", optional = true)})
 public class ServerFuserVelocity {
@@ -69,7 +66,7 @@ public class ServerFuserVelocity {
 
             try {
                 TransferRouter.startSweeper();
-                TCP.createInterconnectSocket(
+                InterconnectServer.createInterconnectSocket(
                         config.node("serverfuser-proxy", "port").getInt()
                 );
             } catch (Exception e) {

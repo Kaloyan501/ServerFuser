@@ -1,7 +1,9 @@
 import { defineConfig } from 'vitepress'
+import { srcLinks } from './srcLinks'
 
 export default defineConfig({
     title: 'ServerFuser',
+    markdown: { config: md => { md.use(srcLinks) } },
     description: 'Fuse several Minecraft servers into one network',
     base: '/ServerFuser/',
     themeConfig: {
