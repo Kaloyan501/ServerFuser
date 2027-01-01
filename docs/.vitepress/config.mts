@@ -18,12 +18,20 @@ export default defineConfig({
                 { text: 'What is ServerFuser', link: '/overview/' },
                 { text: 'Project Structure', link: '/overview/project_structure.md' },
             ]},
-            { text: 'Subprojects', items: [
+            { text: 'Subprojects', collapsed: true,items: [
                 { text: 'Proxy', link: '/subprojects/proxy.md' },
                 { text: 'Protocol', link: '/subprojects/protocol.md'},
                 { text: 'NeoForge', link: '/subprojects/neoforge.md'},
                 { text: 'Fabric', link: '/subprojects/fabric.md'},
                 { text: 'Common', link: '/subprojects/common.md'}
+            ]},
+            { text: 'Subsystems', collapsed: true, items: [
+                { text: 'Handshake', link: '/subsystems/handshake.md' },
+                { text: 'Subsystem/Player and Entity Transfer', link: '/subsystems/player_and_entity_transfer.md' }
+            ]},
+            { text: 'Misc', collapsed: true, items: [
+                { text: 'Interconnect Config', link: '/misc/interconnectconfig.md' },
+                { text: 'Authority Shard', link: '/misc/authorityshard.md' }
             ]},
             { text: 'Packets', items: [
                 { text: 'Messages', collapsed: true, items: [

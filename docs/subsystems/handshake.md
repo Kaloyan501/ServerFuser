@@ -8,22 +8,12 @@ When the [Interconnect Client](../subsystems/interconnectclient.md) starts its m
 
 That packet then gets recieved on the [Interconnect Server](../subsystems/interconnectserver.md) [`Code`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/Interconnect/InterconnectServer.java#case Handshake h>)
 
-The information in the packet is then processed in 2 ways depending on what state the Interconnect is in.
-
-### Processing of Handshake Packet in 0 connected shards case since startup
-
-In the case where 0 shards have connected since startup (The shard that send the Handshake is the first one that will connect), the [`Handshake Handler`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java>) sets the following things based off of the information in the [Handshake Packet](../packets/messages/handshake.md):
-
- 1. Checks if the baseLine parameters of the Shard pool has already been set. If it has, it proceeds to [Normal Case](handshake.md#normal-case).
- 2. Sets the baseline dataVer, modHashSet
- 3. Trips the baseLineSet flag to true
-
-### Normal case
+### Opearation
 
 In the case where 1 or more shards have connected since startup, the [`Handshake Handler`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java>) does the following:
 
- 1. Sets the [Authority Shard](../misc/authorityshard.md) based on the UUID configured in the [Interconnect config](../misc/interconnectconfig.md).
- 2. Checks if the [0 connected shards case](handshake.md#processing-of-handshake-packet-in-0-connected-shards-case-since-startup) needs to be executed.
+ 1. Evaluates if the shard connecting is the [Authority Shard](../misc/authorityshard.md) based on the UUID configured in the [Interconnect config](../misc/interconnectconfig.md).
+ 2. Checks if the baseLine parameter of the shard pool has been set. If not, sets baseLine, dataVer, modHashSet, then trips baseLineSet.
  3. Trips protoFlag, dataVerFlag and modHashSet if the protocol version, data version and mod hash set match respectively.
  4. If any of the flags mentioned above are NOT tripped, a [Handshake Responce](../packets/messages/handshakeresponce.md) with the respective [Status](../packets/messages/handshakeresponce.md#statuses) is sent via [`reject`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java#private static void reject>)
  5. Create the ShardConnection conn, which contains the current ShardConnection.

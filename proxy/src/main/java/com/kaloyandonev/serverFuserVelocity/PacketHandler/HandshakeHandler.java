@@ -23,16 +23,6 @@ public class HandshakeHandler {
         boolean modHashSetFlag;
         boolean authority = h.shardUUID().equals(ServerFuserVelocity.authorityShard);
         synchronized (InterconnectRuntimeConstants.class) {
-            if (!InterconnectRuntimeConstants.baselineSet) {
-
-                InterconnectRuntimeConstants.dataVer = h.dataVer();
-                InterconnectRuntimeConstants.modHashSet = h.modHashSet();
-                InterconnectRuntimeConstants.baselineSet = true;
-
-                System.out.println("Baseline set by shard " + h.shardUUID() + ": dataVer " + h.dataVer()
-                        + ", modHashSet " + HexFormat.of().formatHex(h.modHashSet()));
-            }
-
             protoFlag = h.protocolVer() == MessageTypes.PROTOCOL_VER;
             dataVerFlag = h.dataVer() == InterconnectRuntimeConstants.dataVer;
             modHashSetFlag = MessageDigest.isEqual(h.modHashSet(), InterconnectRuntimeConstants.modHashSet);
@@ -55,6 +45,18 @@ public class HandshakeHandler {
             reject(socket, h.shardUUID(), MessageTypes.HS_MODHASHSET_MISMATCH);
             socket.shutdownOutput();
             return null;
+        }
+
+        synchronized (InterconnectRuntimeConstants.class) {
+            if (!InterconnectRuntimeConstants.baselineSet) {
+
+                InterconnectRuntimeConstants.dataVer = h.dataVer();
+                InterconnectRuntimeConstants.modHashSet = h.modHashSet();
+                InterconnectRuntimeConstants.baselineSet = true;
+
+                System.out.println("Baseline set by shard " + h.shardUUID() + ": dataVer " + h.dataVer()
+                        + ", modHashSet " + HexFormat.of().formatHex(h.modHashSet()));
+            }
         }
 
         ShardConnection conn = new ShardConnection(h.shardUUID(), socket, h.dataVer(), h.modHashSet());
