@@ -8,21 +8,21 @@ When the [Interconnect Client](../subsystems/interconnectclient.md) starts its m
 
 That packet then gets recieved on the [Interconnect Server](../subsystems/interconnectserver.md) [`Code`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/Interconnect/InterconnectServer.java#case Handshake h>)
 
-### Opearation
+Before any actual work on the handshake is done, the [Interconnect Server](../subsystems/interconnectserver.md) check if the IP that the packet is originating from is known to Velocity (aka is it configured in velocity.toml).
 
-In the case where 1 or more shards have connected since startup, the [`Handshake Handler`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java>) does the following:
+Any non-handshake packet sent from a Shard before the Handshake packet drops the connection.
+
+Operationns done by[`Handshake Handler`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java>):
 
  1. Evaluates if the shard connecting is the [Authority Shard](../misc/authorityshard.md) based on the UUID configured in the [Interconnect config](../misc/interconnectconfig.md).
- 2. Checks if the baseLine parameter of the shard pool has been set. If not, sets baseLine, dataVer, modHashSet, then trips baseLineSet.
- 3. Trips protoFlag, dataVerFlag and modHashSet if the protocol version, data version and mod hash set match respectively.
- 4. If any of the flags mentioned above are NOT tripped, a [Handshake Responce](../packets/messages/handshakeresponce.md) with the respective [Status](../packets/messages/handshakeresponce.md#statuses) is sent via [`reject`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java#private static void reject>)
- 5. Create the ShardConnection conn, which contains the current ShardConnection.
- 6. Create the ShardConnection old, which in 1 line puts the new shard connection in CONNECTIONS, but also shoves the old value in the variable.
- 7. If old is not null, closes the old connection.
- 8. Sends a [Handshake Responce](../packets/messages/handshakeresponce.md) with the appropriate data.
- 9. Sends all data cached in SyncRelay.
- 10. Send all data Presence data.
- 11. Return the connection.
+ 2. Trips protoFlag, dataVerFlag and modHashSet if the protocol version, data version and mod hash set match respectively.
+ 3. If any of the flags mentioned above are NOT tripped, a [Handshake Responce](../packets/messages/handshakeresponce.md) with the respective [Status](../packets/messages/handshakeresponce.md#statuses) is sent via [`reject`](<src:proxy/src/main/java/com/kaloyandonev/serverFuserVelocity/PacketHandler/HandshakeHandler.java#private static void reject>)
+ 4. Checks if the baseLine parameter of the shard pool has been set. If not, sets baseLine, dataVer, modHashSet, then trips baseLineSet.
+ 5. Stores the new connection in conn, puts it in the CONNECTIONS list and closes the old connection.
+ 6. Sends a [Handshake Responce](../packets/messages/handshakeresponce.md) with the appropriate data.
+ 7. Sends all data cached in SyncRelay.
+ 8. Send all data Presence data.
+ 9. Return the connection.
 
 ## Handshake Responce Operation
 
