@@ -2,7 +2,7 @@
 
 Packet used to provide the status of a txID tracked transfer (Entity or Player transfer).
 
-This packet is used in [Subsystem/txID tracked transfers](../../subsystems/txID_track.md)
+This packet is used in [Subsystem/Safetynet](safetynet.md)
 
 ## Inputs
 The Transfer Ack packet requires the following data to be provided:

@@ -27,7 +27,8 @@ export default defineConfig({
             ]},
             { text: 'Subsystems', collapsed: true, items: [
                 { text: 'Handshake', link: '/subsystems/handshake.md' },
-                { text: 'Subsystem/Player and Entity Transfer', link: '/subsystems/player_and_entity_transfer.md' }
+                { text: 'Player and Entity Transfer', link: '/subsystems/player_and_entity_transfer.md' },
+                { text: 'Time and Weather Sync', link: '/subsystems/time_weather_sync.md'}
             ]},
             { text: 'Misc', collapsed: true, items: [
                 { text: 'Interconnect Config', link: '/misc/interconnectconfig.md' },
