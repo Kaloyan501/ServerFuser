@@ -38,7 +38,7 @@ public final class TimeWeatherSync {
 
         if (!haveLast || ticks % TIME_EVERY == 0)
             send(new Time(ow.getGameTime(), ow.getDayTime()));
-        if (weatherChanged || ticks % WEATHER_EVERY == 0)
+        if (!haveLast ||weatherChanged || ticks % WEATHER_EVERY == 0)
             send(new Weather(data.isRaining(), data.isThundering(),
                     data.getRainTime(), data.getThunderTime(), data.getClearWeatherTime()));
 
